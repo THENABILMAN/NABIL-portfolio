@@ -377,6 +377,9 @@ def test_dense_search_drops_unrelated_and_edited_documents():
     svc._vector_ready = lambda: True
     chunks = svc.retrieve("zzzz qqqq xxxx", entity_id="fitman")
     assert [c["text"] for c in chunks] == ["dense evidence near"] and abs(chunks[0]["score"] - 1) < 1e-6
+    # With no LLM to judge it, a match in meaning alone must not be quoted as the answer.
+    result = asyncio.run(svc.generate_response("zzzz qqqq xxxx"))
+    assert result["grounded"] is False and result["sources"] == []
 
 
 def test_search_index_matches_the_knowledge():

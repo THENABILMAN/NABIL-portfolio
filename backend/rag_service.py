@@ -224,6 +224,7 @@ class RAGService:
                         "section": metadata.get("section", "General"),
                         "text": match.get("text", ""),
                         "metadata": metadata,
+                        "dense_only": True,
                     })
             except Exception as e:
                 logger.error(f"Vector retrieval error: {e}")
@@ -233,8 +234,10 @@ class RAGService:
             key = (item.get("text") or "")[:160]
             if not key:
                 continue
-            if key not in merged or item["score"] > merged[key]["score"]:
+            if key not in merged:
                 merged[key] = item
+            elif item["score"] > merged[key]["score"]:
+                merged[key] = {**item, "dense_only": False}
             else:
                 merged[key]["score"] = min(1.0, merged[key]["score"] + 0.05)
 
@@ -314,9 +317,16 @@ class RAGService:
         return result
 
     def _extractive(self, chunks: List[Dict[str, Any]], classification: Dict[str, Any]) -> Dict[str, Any]:
-        """Quote the best evidence when no LLM can be reached."""
+        """Quote the best evidence when no LLM can be reached.
+
+        A passage that is only similar in meaning may not answer the question,
+        and nothing is left to judge it, so quote word matches or refuse.
+        """
+        quotable = [c for c in chunks if not c.get("dense_only")]
+        if not quotable:
+            return self._refusal(classification)
         return self._pack_result(
-            chunks[0]["text"][:EXTRACTIVE_CHARS], chunks, classification, "extractive-canonical", True
+            quotable[0]["text"][:EXTRACTIVE_CHARS], quotable, classification, "extractive-canonical", True
         )
 
     async def generate_response(
@@ -468,7 +478,5 @@ class RAGService:
                         yield sse(type="done")
                         return
 
-        extractive = self._extractive(chunks, classification)
-        yield sse(type="model", model=extractive["model"])
-        yield sse(type="token", token=extractive["answer"])
-        yield sse(type="done")
+        for event in fixed(self._extractive(chunks, classification)):
+            yield event
