@@ -24,7 +24,7 @@ Export the public subset to `src/data/canonical.json`:
 python backend/export_canonical.py
 ```
 
-Re-index MongoDB (needs `backend/requirements-ingest.txt`):
+Refresh the search index (needs `OPENROUTER_API_KEY`):
 
 ```
 python backend/ingest.py

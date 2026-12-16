@@ -167,19 +167,19 @@ class RAGService:
         self._embedder = None
 
     def _vector_ready(self) -> bool:
-        if not (config.MONGODB_URI and (config.OPENROUTER_API_KEY or config.EMBEDDING_URL)):
+        if not (config.OPENROUTER_API_KEY or config.EMBEDDING_URL):
             return False
         if self._vectors is not None:
-            return True
+            return bool(self._vectors.rows)
         try:
             from embeddings import Embeddings
-            from vector_store import AtlasVectorStore
+            from vector_index import VectorIndex
 
             self._embedder = Embeddings()
-            self._vectors = AtlasVectorStore()
-            return True
+            self._vectors = VectorIndex(self.store.documents)
+            return bool(self._vectors.rows)
         except Exception as e:
-            logger.error(f"Vector store init failed: {type(e).__name__}")
+            logger.error(f"Search index failed to load: {type(e).__name__}")
             return False
 
     def _remember(self, key: Optional[str], result: Dict[str, Any]) -> Dict[str, Any]:
@@ -220,7 +220,7 @@ class RAGService:
                     metadata = match.get("metadata", {}) or {}
                     dense.append({
                         "score": score,
-                        "source": metadata.get("source") or metadata.get("source_type") or "mongodb",
+                        "source": metadata.get("source") or metadata.get("source_type") or "search-index",
                         "section": metadata.get("section", "General"),
                         "text": match.get("text", ""),
                         "metadata": metadata,
@@ -252,7 +252,7 @@ class RAGService:
         if classification["intent"] == "open" and previous:
             classification = self.store.classify_query(search_text)
 
-        # The embedding and MongoDB clients are synchronous, so keep them off the event loop.
+        # The embedding client is synchronous, so keep them off the event loop.
         chunks = await asyncio.to_thread(self.retrieve, search_text, RETRIEVAL_TOP_K, classification.get("entity_id"))
         return classification, chunks
 

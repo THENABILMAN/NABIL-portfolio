@@ -19,7 +19,7 @@ Deterministic questions (identity, contact, internship, projects, skills, philos
 
 ## Open questions
 
-Classifier → entity filter (when known) → MongoDB Atlas dense (optional) + lexical overlap → pack evidence → LLM with claim rules.
+Classifier → entity filter (when known) → dense search over the bundled index + lexical overlap → pack evidence → LLM with claim rules.
 
 A document needs at least half of the question's meaningful words to count as lexical evidence. If every model fails, the agent quotes the best evidence and reports the model as `extractive-canonical`.
 

@@ -27,11 +27,6 @@ FALLBACK_LLM_MODELS = [
     if m.strip()
 ]
 
-MONGODB_URI = os.getenv("MONGODB_URI", "")
-MONGODB_DB = os.getenv("MONGODB_DB", "portfolio")
-MONGODB_COLLECTION = os.getenv("MONGODB_COLLECTION", "knowledge_chunks")
-MONGODB_VECTOR_INDEX = os.getenv("MONGODB_VECTOR_INDEX", "knowledge_vector")
-
 # Embeddings use OPENROUTER_API_KEY unless this points at a local
 # text-embeddings-inference server running the same model.
 EMBEDDING_URL = os.getenv("EMBEDDING_URL", "").strip()
@@ -43,7 +38,4 @@ EMBEDDING_DIMENSIONS = 768
 # Everything the API reads at runtime must live inside backend/: Vercel deploys
 # this directory on its own, so paths above it do not exist in production.
 KNOWLEDGE_DIR = BASE_DIR / "knowledge"
-SOURCE_NOTES_PATH = KNOWLEDGE_DIR / "source-notes.md"
-
-# Only read by ingest.py, which runs from a full checkout.
-RESUME_PDF_PATH = ROOT_DIR / "public" / "resume.pdf"
+SEARCH_INDEX_PATH = BASE_DIR / "search_index.json"

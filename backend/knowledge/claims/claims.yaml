@@ -29,7 +29,7 @@
   entity_id: fitman
   evidence: []
 - id: claim-portfolio-rag
-  claim: This portfolio implements dense MongoDB Atlas retrieval plus lexical overlap over canonical knowledge.
+  claim: This portfolio implements dense retrieval from an embedding index stored with the backend, plus lexical overlap, over canonical knowledge.
   status: BUILT
   confidence: high
   entity_id: portfolio-digital-twin

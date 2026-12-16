@@ -9,7 +9,7 @@
 | Proxy | `src/app/api/chat/route.ts` and `stream/route.ts` forward to FastAPI |
 | Digital twin | FastAPI (`backend/main.py`) |
 | Canonical knowledge | YAML under `backend/knowledge/` |
-| Dense retrieval | MongoDB Atlas Vector Search + `all-mpnet-base-v2` (when keys are configured) |
+| Dense retrieval | `all-mpnet-base-v2` vectors in `backend/search_index.json`, compared in memory |
 | Lexical retrieval | Whole-word overlap over canonical documents |
 | Generation | vLLM, then OpenRouter with ordered model fallbacks |
 | Deploy | Vercel Services (`vercel.json`): public Next.js, private FastAPI |

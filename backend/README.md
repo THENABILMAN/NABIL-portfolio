@@ -1,6 +1,6 @@
 # Portfolio digital twin backend
 
-Evidence-grounded RAG over canonical YAML (`knowledge/`), with optional MongoDB Atlas dense retrieval, lexical overlap, and vLLM generation (OpenRouter fallback).
+Evidence-grounded RAG over canonical YAML (`knowledge/`), with dense retrieval from `search_index.json`, lexical overlap, and vLLM generation (OpenRouter fallback).
 
 Vercel deploys this directory alone, so anything read at runtime must stay inside it, and modules import each other flat.
 
@@ -24,4 +24,4 @@ python backend/export_canonical.py
 python backend/ingest.py
 ```
 
-`ingest.py` also needs `requirements-ingest.txt`, and reads `public/resume.pdf` from a full checkout.
+`ingest.py` rebuilds `search_index.json` after a knowledge change. The tests fail while it is out of date.

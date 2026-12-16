@@ -17,7 +17,6 @@ import httpx
 import config
 
 # Never touch live services, whatever .env contains.
-config.MONGODB_URI = ""
 config.EMBEDDING_URL = ""
 config.VLLM_BASE_URL = ""
 config.OPENROUTER_API_KEY = ""
@@ -355,69 +354,39 @@ def test_llm_outage_quotes_evidence_instead_of_failing():
         config.OPENROUTER_API_KEY = ""
 
 
-class FakeCollection:
-    def __init__(self, score=0.5):
-        self.score = score
-        self.pipeline = None
-        self.deleted = None
-
-    def aggregate(self, pipeline):
-        self.pipeline = pipeline
-        meta = {"section": "s", "entity_id": "fitman"}
-        return [{"text": "dense evidence", "metadata": meta, "score": self.score}]
-
-    def bulk_write(self, ops):
-        pass
-
-    def delete_many(self, query):
-        self.deleted = query
+def unit(position):
+    return [1.0 if i == position else 0.0 for i in range(config.EMBEDDING_DIMENSIONS)]
 
 
-class FakeEmbedder:
-    def embed_query(self, text):
-        return [0.0] * config.EMBEDDING_DIMENSIONS
+def test_dense_search_drops_unrelated_and_edited_documents():
+    from vector_index import VectorIndex, make_entry
 
+    def doc(name, entity):
+        return {"id": name, "text": f"dense evidence {name}", "metadata": {"entity_id": entity, "section": "s"}}
 
-def dense_results(score):
-    from vector_store import AtlasVectorStore
+    docs = [doc("near", "fitman"), doc("far", "fitman"), doc("other", "rag-agent"), doc("edited", "fitman")]
+    entries = {d["id"]: make_entry(d["text"], unit(1 if d["id"] == "far" else 0)) for d in docs}
+    docs[3]["text"] = "this fact changed after the last ingest"
+
+    class FakeEmbedder:
+        def embed_query(self, text):
+            return unit(0)
 
     svc = RAGService(store=KnowledgeStore())
-    collection = FakeCollection(score)
-    svc._vectors = AtlasVectorStore(collection)
-    svc._embedder = FakeEmbedder()
+    svc._vectors, svc._embedder = VectorIndex(docs, entries), FakeEmbedder()
     svc._vector_ready = lambda: True
-    return svc.retrieve("zzzz qqqq xxxx", entity_id="fitman"), collection
+    chunks = svc.retrieve("zzzz qqqq xxxx", entity_id="fitman")
+    assert [c["text"] for c in chunks] == ["dense evidence near"] and abs(chunks[0]["score"] - 1) < 1e-6
 
 
-def test_unrelated_atlas_matches_are_dropped():
-    """Atlas scores unrelated text (cosine 0) as 0.5, which must not count as evidence."""
-    assert dense_results(0.5)[0] == []
-    chunks, collection = dense_results(0.9)
-    assert chunks[0]["text"] == "dense evidence" and abs(chunks[0]["score"] - 0.8) < 1e-6
-    assert collection.pipeline[0]["$vectorSearch"]["filter"]["entity_id"] == "fitman"
+def test_search_index_matches_the_knowledge():
+    """Fails after a knowledge edit until ingest.py is run."""
+    from vector_index import fingerprint, read_index
 
-
-def test_ingest_never_empties_or_collides():
-    from vector_store import AtlasVectorStore
-
-    collection = FakeCollection()
-    store = AtlasVectorStore(collection)
-    doc = {"id": "a", "text": "t", "metadata": {}}
-    for bad in ([], [doc, doc]):
-        try:
-            store.replace_all(bad, [[0.0]] * len(bad))
-        except ValueError:
-            pass
-        else:
-            raise AssertionError("expected ValueError")
-        assert collection.deleted is None
-    assert store.replace_all([doc], [[0.0]]) == 1
-    assert collection.deleted == {"_id": {"$nin": ["a"]}}
-
-
-def test_ingest_chunk_ids_are_unique():
-    ids = [d["id"].replace(" ", "_")[:80] for d in KnowledgeStore().documents]
-    assert len(ids) == len(set(ids))
+    documents = KnowledgeStore().documents
+    assert len({d["id"] for d in documents}) == len(documents)
+    indexed = {key: entry["text_hash"] for key, entry in read_index().items()}
+    assert indexed == {d["id"]: fingerprint(d["text"]) for d in documents}, "run python backend/ingest.py"
 
 
 def test_vllm_is_tried_before_openrouter():
@@ -462,7 +431,7 @@ def test_backend_runs_from_its_own_directory():
     with tempfile.TemporaryDirectory() as tmp:
         bundle = Path(tmp) / "task"
         shutil.copytree(BACKEND, bundle, ignore=shutil.ignore_patterns("__pycache__", "tests"))
-        env = {**os.environ, "MONGODB_URI": "", "VLLM_BASE_URL": "", "OPENROUTER_API_KEY": "", "PYTHONPATH": ""}
+        env = {**os.environ, "VLLM_BASE_URL": "", "OPENROUTER_API_KEY": "", "PYTHONPATH": ""}
         code = "import main; print(len(main.get_store().projects))"
         done = subprocess.run(
             [sys.executable, "-c", code], cwd=bundle, env=env, capture_output=True, text=True, timeout=60
