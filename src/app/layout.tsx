@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Instrument_Sans, STIX_Two_Text, Zalando_Sans_Expanded } from "next/font/google";
 import Navbar from "@/components/Navbar";
+import { SITE_URL } from "@/lib/site";
 import "./globals.css";
 
 const display = Zalando_Sans_Expanded({
@@ -20,7 +21,7 @@ const description =
   "Three systems written up as case studies: Chikitsync, TEXTtoSQL and JARVIS-MAN. Retrieval, local models, voice agents and Python backends.";
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://thenabilman.vercel.app"),
+  metadataBase: new URL(SITE_URL),
   title,
   description,
   keywords: [
