@@ -1,16 +1,13 @@
 import { Plus } from "lucide-react";
 import { foundations, skillGroups } from "@/lib/canonical";
 
-/** Anything short of "built" says so beside its name. */
-const NOTE: Record<string, string> = { EXPERIMENTAL: "experimental", LEARNING: "learning", UNVERIFIED: "familiar" };
-
 export default function Skills() {
   return (
     <section id="skills" className="section">
       <div className="wrap">
-        <h2 className="h2">What I build with</h2>
+        <h2 className="h2">Skills and tools</h2>
         <p className="lede mt-7">
-          Names on their own are in projects I have built. The rest say how far along I am.
+          The languages, frameworks and tools I know.
         </p>
         <div className="mt-16">
           {skillGroups.map((group) => (
@@ -19,10 +16,7 @@ export default function Skills() {
               <ul className="flex flex-wrap gap-x-8 gap-y-2 lg:col-span-9">
                 {group.skills.map((skill) => (
                   <li key={skill.id} className="font-display text-[clamp(1.2rem,1.75vw,1.7rem)] font-semibold leading-[1.35] tracking-[-0.025em]">
-                    <span className={NOTE[skill.tag] ? "text-muted" : ""}>{skill.name}</span>
-                    {NOTE[skill.tag] && (
-                      <span className="ml-2 font-sans text-[15px] font-medium tracking-normal text-red-ink">{NOTE[skill.tag]}</span>
-                    )}
+                    {skill.name}
                   </li>
                 ))}
               </ul>
