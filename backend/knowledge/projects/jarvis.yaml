@@ -1,10 +1,10 @@
 id: jarvis
-name: JARVIS Voice Assistant
+name: JARVIS Voice Assistant (first version)
 type: project
 status: prototype
 claim_status: BUILT
 confidence: high
-one_line: Real-time voice agent that controls a browser.
+one_line: Earlier cloud voice agent that controls a browser.
 problem: Browsing, searching and everyday tasks normally need hands and a keyboard.
 goal: Hold a voice conversation and carry out browser tasks by voice.
 nabil_contribution: Extended LiveKit's agent and web starters with 17 voice tools for browsing, search, memory and
@@ -32,12 +32,13 @@ limitations:
 - Built on LiveKit starter templates.
 - No latency or task-success measurements are documented.
 future_improvements: Not documented
-github: https://github.com/THENABILMAN/JARVIS-VOICE-ASSISTANT-
+github: null
+github_unverified_url: https://github.com/THENABILMAN/JARVIS-VOICE-ASSISTANT-
 demo: null
 evidence:
 - type: github
-  source: https://github.com/THENABILMAN/JARVIS-VOICE-ASSISTANT-
-  description: Project repository, read 2026-11-25
+  source: THENABILMAN/JARVIS-VOICE-ASSISTANT-
+  description: Project repository, read 2026-11-25. Not public on 2026-12-16.
 - type: resume
   source: public/resume.pdf
   description: Project listed on resume

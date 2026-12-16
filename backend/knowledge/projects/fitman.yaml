@@ -31,14 +31,15 @@ results: A public demo is live.
 benchmarks: []
 limitations:
 - 'Not production: there are no documented users, SLAs or load tests.'
-- LangGraph is a listed dependency, but the coach in the public repository calls LangChain with Groq directly.
+- LangGraph is a listed dependency, but the coach in the repository calls LangChain with Groq directly.
 future_improvements: Not documented
-github: https://github.com/THENABILMAN/FITMANVER
+github: null
+github_unverified_url: https://github.com/THENABILMAN/FITMANVER
 demo: https://fitmanver.vercel.app/
 evidence:
 - type: github
-  source: https://github.com/THENABILMAN/FITMANVER
-  description: Project repository, read 2026-11-25
+  source: THENABILMAN/FITMANVER
+  description: Project repository, read 2026-11-25. Not public on 2026-12-16.
 - type: resume
   source: public/resume.pdf
   description: Project listed on resume

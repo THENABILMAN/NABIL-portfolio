@@ -10,7 +10,7 @@ npm run typecheck
 npm run build
 python -m uvicorn main:app --app-dir backend --port 8000 --reload --reload-dir backend
 python backend/tests/test_rag.py               # offline; run after any backend or knowledge change
-python backend/export_canonical.py             # regenerate src/data/canonical.json
+python backend/export_canonical.py             # regenerate src/data/*.json
 python backend/ingest.py                       # re-index MongoDB (writes to the live collection; ask first)
 ```
 
@@ -24,11 +24,12 @@ Port 8000 may be taken by another local project. If so, run the backend elsewher
 - `backend/knowledge_store.py`: loads the YAML, classifies queries, serves fast-path answers, lexical search.
 - `backend/rag_service.py`: retrieval, the system prompt, generation, SSE streaming.
 - `backend/main.py`: FastAPI routes and rate limiting.
-- `src/data/canonical.json`: generated public subset of the knowledge. Never edit by hand.
+- `backend/knowledge/case-studies/`: the three research-style write-ups. The twin searches them too.
+- `src/data/canonical.json` and `src/data/case-studies.json`: generated from the knowledge. Never edit by hand.
 - `src/lib/canonical.ts`: maps that JSON into the shapes components use.
 - `src/lib/api.ts`: browser client for the twin. `src/lib/backend.ts`: server-side helpers.
 - `src/app/api/chat/`: Next.js proxy routes to FastAPI.
-- `src/components/`: one component per page section.
+- `src/components/`: one component per page section. `paper/` renders `/work/[slug]`.
 
 ## Rules that must hold
 
@@ -45,11 +46,11 @@ Port 8000 may be taken by another local project. If so, run the backend elsewher
 - Vercel deploys `backend/` alone. Anything the API reads at runtime must live inside it, and modules import each other flat (`import config`, not `from backend import config`). `test_backend_runs_from_its_own_directory` guards this.
 - Keep `backend/requirements.txt` to what the API imports. Ingest-only dependencies go in `requirements-ingest.txt`.
 - The backend has no public route. Next.js reaches it through the `BACKEND_INTERNAL_URL` binding, which exists at runtime only, so read it inside functions. Trusting `X-Forwarded-For` is only safe while it stays private.
-- `src/data/canonical.json` ships in the browser bundle. Add new private fields to the exclusion list in `export_public_dict`.
+- `src/data/canonical.json` is public. Add new private fields to the exclusion list in `export_public_dict`.
 
-**Routing.** Use `has_term` for matching in `classify_query`, never `in`: "bangla" must not match "Bangladesh". Project aliases are checked before contact, so "resume analyzer" isn't read as a request for the resume.
+**Routing.** Use `has_term` for matching in `classify_query`, never `in`: "bangla" must not match "Bangladesh". Project aliases are checked before contact, so "resume analyzer" isn't read as a request for the resume. Plain "jarvis" means JARVIS-MAN; the first JARVIS has to be asked for as "JARVIS Voice Assistant".
 
-**Don't bump these without a plan:** `lucide-react` (newer versions remove the GitHub, LinkedIn, and Instagram icons) and `tailwindcss` (v4 needs a config migration).
+**Don't bump these without a plan:** `lucide-react` (v1 removed its brand icons) and `tailwindcss` (v4 needs a config migration).
 
 ## After changing knowledge
 
@@ -62,4 +63,8 @@ If a change touches routing, add the question to `backend/tests/eval_questions.j
 
 ## Style
 
-Dark terminal look: black background, burgundy `#800020` and crimson `#ff4d6d` accents, cyan `#38bdf8` for data, JetBrains Mono for headings and labels, Inter for body text. Small muted text uses `#8f8f99` or lighter, because darker greys fail WCAG AA on this background. Animations must respect reduced motion, which `MotionConfig` in `LenisProvider` handles for Framer Motion.
+Liquid chrome: a silver studio background, ink `#101114`, red `#e2002f` for fills and very large type, and `red-ink` `#a3001f` for red text on silver, where the bright red fails WCAG AA. Zalando Sans Expanded for display, Instrument Sans for body, STIX Two Text for case study prose only. No eyebrow labels above headings, no card grids, no monospace as decoration.
+
+The chrome objects are one raymarching shader in `src/lib/chrome/shader.ts`. Everyone gets the posters in `public/chrome/`; `Chrome.tsx` goes live only with a mouse, a GPU and no reduced-motion setting, lowers its resolution when frames are slow, and stops drawing once it settles. After changing the shader, run `scripts/render-chrome.mjs`, or the live object will jump away from its poster.
+
+Motion in CSS belongs inside `prefers-reduced-motion: no-preference`. Keep `@/lib/canonical` and `@/lib/caseStudies` out of client components so the knowledge stays out of the browser bundle.

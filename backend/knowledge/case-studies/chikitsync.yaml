@@ -1,0 +1,105 @@
+slug: chikitsync
+project: medimatch-ai
+object: cross
+title: 'Rules before models: from symptoms to a serial number in Bangladesh'
+finding: My emergency rules pass the phrases I tuned them on. On phrases they had never seen, they missed up to 88%.
+abstract: >-
+  Chikitsync takes a patient from a first message in English, Bangla or Banglish to a numbered place in a doctor's
+  queue. Fixed rules check each message before any model runs, a local language model estimates the likely cause, and
+  ordinary Python decides when to stop asking. Postgres alone gives out serial numbers, and 20 patients booking at the
+  same moment receive 20 different serials. The most useful result is negative. On unseen wording the emergency rules
+  missed between 61% and 88% of phrases, so a good score on known phrases says little about the next patient.
+facts:
+  - {value: '7,537', label: doctors in the searchable directory}
+  - {value: 20 of 20, label: simultaneous bookings given different serials}
+  - {value: '1,129', label: backend tests passing}
+sections:
+  - heading: Introduction
+    blocks:
+      - p: >-
+          A doctor's chamber in Bangladesh works by serial number. The patient has to know which kind of specialist to
+          see, find one in their city, and then wait for a number to be called. The first step is the hardest, because
+          people describe what they feel and not which department treats it.
+      - p: >-
+          A chatbot can hold that conversation, but a language model should not be trusted alone with an emergency, a
+          booking or a medicine. The question behind Chikitsync is where to put the model, and where to keep it out [1].
+  - heading: System
+    blocks:
+      - p: >-
+          Each message passes through the same steps. The model only estimates. Code acts on the estimate [2].
+      - flow:
+          caption: One turn of the conversation.
+          steps:
+            - {label: Emergency rules, kind: code, note: 'English, Bangla and Banglish patterns. A match returns a fixed 999 message.'}
+            - {label: Assessment, kind: model, note: 'Gemma 4 E4B reads the chat and returns findings, likely causes and a confidence.'}
+            - {label: Decision, kind: code, note: 'Python asks another question, asks for the city, or searches.'}
+            - {label: Doctor search, kind: code, note: 'MongoDB finds candidates, then Postgres is read again for the truth.'}
+            - {label: Reply, kind: model, note: 'The model writes in the language the patient used.'}
+  - heading: Method
+    blocks:
+      - h: Emergencies never wait for a model
+      - p: >-
+          Danger signs and self-harm are matched by fixed rules and answered with a fixed message. If the model is slow
+          or offline, the 999 alert still appears.
+      - h: Code decides when to stop asking
+      - p: >-
+          The model reports how sure it is, but its confidence counts only after three questions and must reach 80 out
+          of 100. The questions stop at eight. The specialty is restricted to names that exist in the database, so the
+          model cannot invent a department [2].
+      - h: One source of truth
+      - p: >-
+          MongoDB is a search index and nothing more. Every doctor it returns is read again from Postgres before a
+          patient sees them, so an out-of-date index cannot put an outdated record on the screen.
+      - h: Serial numbers when everyone books at once
+      - p: >-
+          Booking is one database function that locks the doctor's sitting for that day. A test starts 20 patients at the
+          same moment and checks that every one succeeds with a different serial. A second test sends 20 requests from
+          one patient and checks that exactly one is accepted [3].
+      - h: The model reads prescriptions, rules choose medicines
+      - p: >-
+          A local vision model copies the lines from a photo. Rules then match name, strength and form to a product. Only
+          an exact match is selected for the patient, who confirms every line, and the pharmacy checks the photo before
+          accepting.
+  - heading: Results
+    blocks:
+      - p: >-
+          I scored the emergency rules on phrases they had not seen. Each batch was measured first, and only then used to
+          improve the rules [4].
+      - bars:
+          caption: Emergency phrases the rules missed on first sight. Lower is better.
+          series: [Missed]
+          rows:
+            - {label: 'Audit, 118 phrases', values: [79], shown: ['93 of 118']}
+            - {label: 'Second batch, 80 phrases', values: [61], shown: ['49 of 80']}
+            - {label: 'Indirect wording, 81 phrases', values: [88], shown: ['71 of 81']}
+      - table:
+          caption: Other measurements, with the conditions that limit them.
+          head: [Measure, Result, Condition]
+          rows:
+            - [A right doctor in the top three, 96.4%, '28 queries on demo data']
+            - [Share of the top three that was right, 38.1%, About 33% would be chance]
+            - [Attacks blocked, 48 of 48, 'Local stack, November 2026']
+            - [Prescription lines found on one real page, 6 of 6, '4 had the right product ranked first']
+  - heading: What failed
+    blocks:
+      - list:
+          - >-
+            My first recommendation test scored 100%. It had passed the expected answer in with the query, so it could not
+            fail. I withdrew it and wrote one that could.
+          - >-
+            An output guard built to catch unsafe replies let through all 16 it had never seen. It is not a reliable
+            filter, and it is off by default.
+          - >-
+            Three local models were tried on a 6 GB laptop GPU. One took over 50 seconds and one invented doctors. Gemma 4
+            E4B got all three scripted patients right in 5 to 8 seconds [1].
+  - heading: Limits
+    blocks:
+      - p: >-
+          Chikitsync is a university project and has not been launched. No clinician has reviewed its phrases or its
+          assessments, and the rules are the only emergency check, so the missed phrases above are a real gap. In the
+          demo, the fees of 1,000 partner doctors are made up.
+references:
+  - {label: Project guide and decisions log, url: 'https://github.com/THENABILMAN/MEDIMATCH-AI/blob/main/docs/PROJECT_GUIDE.md'}
+  - {label: 'Assistant, graph.py', url: 'https://github.com/THENABILMAN/MEDIMATCH-AI/blob/main/backend/app/ai/graph.py'}
+  - {label: 'Booking tests, test_appointments.py', url: 'https://github.com/THENABILMAN/MEDIMATCH-AI/blob/main/backend/tests/test_appointments.py'}
+  - {label: Evaluation report, url: 'https://github.com/THENABILMAN/MEDIMATCH-AI/blob/main/docs/EVAL_REPORT.md'}

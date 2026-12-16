@@ -232,16 +232,17 @@
       "benchmarks": [],
       "limitations": [
         "Not production: there are no documented users, SLAs or load tests.",
-        "LangGraph is a listed dependency, but the coach in the public repository calls LangChain with Groq directly."
+        "LangGraph is a listed dependency, but the coach in the repository calls LangChain with Groq directly."
       ],
       "future_improvements": "Not documented",
-      "github": "https://github.com/THENABILMAN/FITMANVER",
+      "github": null,
+      "github_unverified_url": "https://github.com/THENABILMAN/FITMANVER",
       "demo": "https://fitmanver.vercel.app/",
       "evidence": [
         {
           "type": "github",
-          "source": "https://github.com/THENABILMAN/FITMANVER",
-          "description": "Project repository, read 2026-11-25"
+          "source": "THENABILMAN/FITMANVER",
+          "description": "Project repository, read 2026-11-25. Not public on 2026-12-16."
         },
         {
           "type": "resume",
@@ -257,13 +258,65 @@
       "conflict_resolution": "Source notes say planned and older site copy said Active Production. Status is active_development. Do not call FITMAN production. Use of LangGraph and rate limiting is stated on the resume, but the public code read on 2026-11-25 does not show either in use. Do not cite <300ms Groq latency as a verified benchmark."
     },
     {
+      "id": "jarvis-man",
+      "name": "JARVIS-MAN",
+      "type": "project",
+      "status": "active_development",
+      "claim_status": "BUILT",
+      "confidence": "high",
+      "one_line": "Voice and vision assistant whose models all run on one laptop, with a hand-tracking mouse.",
+      "problem": "Many voice assistants send speech to a server, and a small local model that controls a computer can claim actions it never took.",
+      "goal": "Talk to a PC, show it things and control it by voice or hand, with every model running on the same machine.",
+      "nabil_contribution": "Built the local voice loop, camera input, 28 tools for apps, files and websites, long-term memory, a confirmation layer for risky actions, and a finger mouse with a gesture network trained from scratch in NumPy.",
+      "architecture": "Microphone → Silero VAD → Whisper small.en → Qwen3-VL 4B on Ollama → tools or Kokoro speech, inside LiveKit Agents. SQLite holds the memory.",
+      "technologies": [
+        "Python",
+        "LiveKit Agents",
+        "Ollama (Qwen3-VL 4B)",
+        "faster-whisper",
+        "Kokoro TTS",
+        "MediaPipe",
+        "NumPy",
+        "Playwright",
+        "SQLite"
+      ],
+      "data_flow": "Voice or camera → local model → tool call → safety check → action → spoken reply",
+      "decisions": [
+        "The user's yes to a risky action is checked in code, not by the model.",
+        "Passwords, card numbers and one-time codes are never typed by the assistant."
+      ],
+      "challenges": "Not documented",
+      "solutions": "Not documented",
+      "results": "On 3 recordings of 1 person, each left out of training in turn, the gesture network recognised 87.4% of gestures against 59.2% for hand-written rules, and caught 74 of 90 left clicks against 12. With HaGRIDv2 added to training, it recognised 98.9% of five gestures in posed photos of 1,263 people it had never seen.",
+      "benchmarks": [
+        "jarvis-man-gestures",
+        "jarvis-man-hagrid"
+      ],
+      "limitations": [
+        "Taps and clicks have been tested on one person only.",
+        "The test on other people uses posed photos, so it says nothing about tapping or live use.",
+        "The rules and training were tuned on the same recordings, so only new recordings are an independent test.",
+        "Websites and web searches still use the internet."
+      ],
+      "future_improvements": "Not documented",
+      "github": "https://github.com/THENABILMAN/JARVIS-MAN",
+      "demo": null,
+      "evidence": [
+        {
+          "type": "github",
+          "source": "https://github.com/THENABILMAN/JARVIS-MAN",
+          "description": "Project repository, read 2026-12-16"
+        }
+      ]
+    },
+    {
       "id": "jarvis",
-      "name": "JARVIS Voice Assistant",
+      "name": "JARVIS Voice Assistant (first version)",
       "type": "project",
       "status": "prototype",
       "claim_status": "BUILT",
       "confidence": "high",
-      "one_line": "Real-time voice agent that controls a browser.",
+      "one_line": "Earlier cloud voice agent that controls a browser.",
       "problem": "Browsing, searching and everyday tasks normally need hands and a keyboard.",
       "goal": "Hold a voice conversation and carry out browser tasks by voice.",
       "nabil_contribution": "Extended LiveKit's agent and web starters with 17 voice tools for browsing, search, memory and Spotify, plus a confirmation step for consequential browser actions and tests for agent behavior, browser and memory.",
@@ -290,13 +343,14 @@
         "No latency or task-success measurements are documented."
       ],
       "future_improvements": "Not documented",
-      "github": "https://github.com/THENABILMAN/JARVIS-VOICE-ASSISTANT-",
+      "github": null,
+      "github_unverified_url": "https://github.com/THENABILMAN/JARVIS-VOICE-ASSISTANT-",
       "demo": null,
       "evidence": [
         {
           "type": "github",
-          "source": "https://github.com/THENABILMAN/JARVIS-VOICE-ASSISTANT-",
-          "description": "Project repository, read 2026-11-25"
+          "source": "THENABILMAN/JARVIS-VOICE-ASSISTANT-",
+          "description": "Project repository, read 2026-11-25. Not public on 2026-12-16."
         },
         {
           "type": "resume",
@@ -463,47 +517,51 @@
     },
     {
       "id": "medimatch-ai",
-      "name": "MediMatch AI",
+      "name": "Chikitsync",
+      "former_name": "MediMatch AI",
       "type": "project",
       "status": "active_development",
       "claim_status": "BUILT",
       "confidence": "high",
-      "one_line": "Doctor matching and booking platform for Bangladesh.",
-      "problem": "Patients need to find a suitable verified doctor from symptoms described in their own words.",
-      "goal": "Take symptoms in English, Bangla or Banglish, show suitable doctors with live schedules, and book a time.",
-      "nabil_contribution": "Built a LangGraph assistant, vector search over doctors, transactional booking, and patient, doctor and admin web portals. Emergency rules run before any model, so an alert never depends on the LLM.",
-      "architecture": "React web app → FastAPI → emergency rules → LangGraph assistant → MongoDB vector search → Supabase Postgres. Postgres is the source of truth and MongoDB is only a search index.",
+      "one_line": "Takes a patient in Bangladesh from symptoms to a doctor's serial number.",
+      "problem": "Patients in Bangladesh describe illness in English, Bangla or Banglish, choose a specialist by guesswork and wait at a chamber by serial number.",
+      "goal": "Ask about the symptoms, suggest a specialty, show doctors in the patient's city, and give a serial number.",
+      "nabil_contribution": "Built the FastAPI backend, a LangGraph assistant on local models, vector search over doctors, serial booking in Postgres, prescription reading, and web and Flutter apps. Emergency rules run before any model, so an alert never depends on the LLM.",
+      "architecture": "React and Flutter apps → FastAPI → emergency rules → LangGraph assistant on local models → MongoDB vector search → Supabase Postgres. Postgres is the source of truth and MongoDB is only a search index.",
       "technologies": [
         "Python",
         "FastAPI",
         "LangGraph",
-        "Ollama (Gemma)",
+        "Ollama (Gemma 4 E4B)",
+        "Qwen3-VL 4B",
         "MongoDB Vector Search",
         "bge-m3",
         "Supabase",
         "PostgreSQL",
         "React 19",
         "TypeScript",
+        "Flutter",
         "Docker",
         "Playwright"
       ],
-      "data_flow": "Symptoms → emergency rules → LangGraph assistant → vector search → doctors re-read from Postgres → booking",
+      "data_flow": "Symptoms → emergency rules → LangGraph assistant → vector search → doctors re-read from Postgres → serial number",
       "decisions": [
-        "Double booking is prevented with a Postgres exclusion constraint and row locking.",
-        "Only approved doctors can be found or booked.",
+        "A Postgres function locks the day's sitting, so a serial number is never given twice.",
         "Every table with user data has Row-Level Security."
       ],
       "challenges": "Not documented",
       "solutions": "Not documented",
-      "results": "1,120 backend tests and 130 Playwright tests, 20 simultaneous booking requests tested against one slot, and 48 attack attempts all blocked on the local stack. A 28-query retrieval evaluation on demo data reached 96.4% Hit@3 and 38.1% Precision@3. 7,537 directory doctors were imported, with 2,846 free-text specialties mapped to 28.",
+      "results": "1,129 backend, 101 Vitest, 230 Playwright and 65 Flutter tests pass, by the project guide of 2026-12-16. 20 patients booking at the same moment each get a different serial. 48 attack attempts were all blocked on the local stack. A 28-query retrieval evaluation on demo data reached 96.4% Hit@3 and 38.1% Precision@3. On wording they had not seen, the emergency rules missed 61% to 88% of phrases, which is the main open problem.",
       "benchmarks": [
         "medimatch-hit3",
-        "medimatch-precision3"
+        "medimatch-precision3",
+        "medimatch-rules-unseen"
       ],
       "limitations": [
-        "Not in production: the Flutter app and production deployment are still to come.",
+        "Not in production: it is a university project, not a launched medical service.",
         "Retrieval was measured on demo data with 3 specialties, where a precision near 33% is close to random choice.",
-        "The assistant never diagnoses or prescribes, and its output guard is not a reliable filter on unseen replies."
+        "The assistant never prescribes. It names a likely cause for a doctor to confirm, and no clinician has reviewed it.",
+        "Emergencies depend on fixed rules alone, and those rules miss wording they have not seen."
       ],
       "future_improvements": "Not documented",
       "github": "https://github.com/THENABILMAN/MEDIMATCH-AI",
@@ -512,12 +570,12 @@
         {
           "type": "github",
           "source": "https://github.com/THENABILMAN/MEDIMATCH-AI",
-          "description": "Project repository, read 2026-11-25"
+          "description": "Project repository, read 2026-12-16"
         },
         {
           "type": "resume",
           "source": "public/resume.pdf",
-          "description": "Project listed on resume"
+          "description": "Project listed on resume as MediMatch AI"
         }
       ]
     },
@@ -875,7 +933,7 @@
         {
           "type": "github",
           "source": "https://github.com/THENABILMAN/TEXTtoSQL",
-          "description": "Project repository, read 2026-11-25"
+          "description": "Project repository, read 2026-12-16"
         },
         {
           "type": "resume",
@@ -934,6 +992,7 @@
       "status": "BUILT",
       "context": "professional_and_personal",
       "evidence": [
+        "jarvis-man",
         "data-island",
         "medimatch-ai",
         "texttosql",
@@ -1017,7 +1076,7 @@
         "medimatch-ai",
         "autonomous-agent-system"
       ],
-      "notes": "Used in MediMatch AI and the AI Agent Chatbot. This portfolio digital twin is not a LangGraph multi-agent system."
+      "notes": "Used in Chikitsync and the AI Agent Chatbot. This portfolio digital twin is not a LangGraph multi-agent system."
     },
     {
       "id": "rag",
@@ -1072,6 +1131,7 @@
       "status": "EXPERIMENTAL",
       "context": "personal",
       "evidence": [
+        "jarvis-man",
         "jarvis",
         "realtime-voice-agent",
         "livekit-vision-agent"
@@ -1085,6 +1145,7 @@
       "status": "EXPERIMENTAL",
       "context": "personal",
       "evidence": [
+        "jarvis-man",
         "jarvis",
         "realtime-voice-agent",
         "bangla-voice-agent"
@@ -1098,6 +1159,7 @@
       "status": "BUILT",
       "context": "personal",
       "evidence": [
+        "jarvis-man",
         "bangla-voice-agent"
       ]
     },
@@ -1184,6 +1246,7 @@
       "status": "EXPERIMENTAL",
       "context": "personal",
       "evidence": [
+        "jarvis-man",
         "medimatch-ai"
       ],
       "notes": "Local Qwen/Gemma GGUF experiments on RTX 4050 6GB."
@@ -1260,7 +1323,7 @@
         "medimatch-ai",
         "jarvis"
       ],
-      "notes": "Docker files exist in the MediMatch AI and JARVIS repositories."
+      "notes": "Docker files exist in the Chikitsync and JARVIS repositories."
     },
     {
       "id": "crewai",
@@ -1293,6 +1356,7 @@
       "status": "BUILT",
       "context": "personal",
       "evidence": [
+        "jarvis-man",
         "neural-network-numpy"
       ]
     },

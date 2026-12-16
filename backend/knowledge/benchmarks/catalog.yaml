@@ -64,3 +64,42 @@ benchmarks:
     status: EXPERIMENTAL
     reproducible: true
     notes: 14/20, the fairest estimate.
+  - id: medimatch-rules-unseen
+    project: medimatch-ai
+    metric: emergency_rules_missed_on_unseen_wording
+    value: 61 to 88
+    unit: "%"
+    input: three batches of 118, 80 and 81 emergency phrases, measured before rules were added for them
+    environment: See project repository
+    method: Evaluation report or README in the project repository
+    sample_count: 279
+    date: "2026"
+    status: EXPERIMENTAL
+    reproducible: true
+    notes: Lower is better. No clinician reviewed the phrases.
+  - id: jarvis-man-gestures
+    project: jarvis-man
+    metric: gestures_recognised_left_out_recordings
+    value: 87.4
+    unit: "%"
+    input: 3 recordings of 1 person, each left out of training in turn
+    environment: See project repository
+    method: Evaluation report or README in the project repository
+    sample_count: 3
+    date: "2026-12-16"
+    status: EXPERIMENTAL
+    reproducible: false
+    notes: Hand-written rules reached 59.2%. One person only.
+  - id: jarvis-man-hagrid
+    project: jarvis-man
+    metric: gestures_recognised_unseen_people
+    value: 98.9
+    unit: "%"
+    input: 3,356 hands of 1,263 people from HaGRIDv2 who are in no training data
+    environment: See project repository
+    method: Evaluation report or README in the project repository
+    sample_count: 3356
+    date: "2026-12-16"
+    status: EXPERIMENTAL
+    reproducible: true
+    notes: Posed photos, average of 5 gestures. Says nothing about tapping or live use.

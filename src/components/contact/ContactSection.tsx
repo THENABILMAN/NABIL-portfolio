@@ -1,100 +1,52 @@
-"use client";
-
-import { useEffect, useState } from "react";
-import { Check, Copy } from "lucide-react";
+import CopyButton from "@/components/contact/CopyButton";
 import { personalInfo } from "@/lib/canonical";
 
-/** Dhaka time to the minute; isolated so its tick re-renders nothing else. */
-function DhakaTime() {
-  const [time, setTime] = useState("");
-  useEffect(() => {
-    const fmt = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Dhaka", hour: "2-digit", minute: "2-digit" });
-    const update = () => setTime(fmt.format(new Date()));
-    update();
-    const id = setInterval(update, 15_000);
-    return () => clearInterval(id);
-  }, []);
-  return <span className="tabular-nums">{time || "--:--"}</span>;
-}
-
-function CopyButton({ value, label }: { value: string; label: string }) {
-  const [done, setDone] = useState(false);
-  return (
-    <button
-      type="button"
-      onClick={async () => {
-        try {
-          await navigator.clipboard.writeText(value);
-          setDone(true);
-          setTimeout(() => setDone(false), 2000);
-        } catch {
-          setDone(false);
-        }
-      }}
-      className="btn-ghost"
-      aria-label={`Copy ${label}`}
-    >
-      {done ? <Check className="h-3.5 w-3.5 text-cyan" aria-hidden="true" /> : <Copy className="h-3.5 w-3.5" aria-hidden="true" />}
-      {done ? "Copied" : `Copy ${label}`}
-    </button>
-  );
-}
+const handle = (url: string) => url.replace(/\/$/, "").split("/").pop();
 
 const PROFILES = [
-  { name: "GitHub", handle: "THENABILMAN", href: personalInfo.github },
-  { name: "LinkedIn", handle: "mohammadalinabil", href: personalInfo.linkedin },
-  { name: "Instagram", handle: "thenabilman", href: personalInfo.instagram },
+  { name: "GitHub", text: handle(personalInfo.github), href: personalInfo.github },
+  { name: "LinkedIn", text: handle(personalInfo.linkedin), href: personalInfo.linkedin },
+  { name: "Instagram", text: handle(personalInfo.instagram), href: personalInfo.instagram },
+  { name: "Phone and WhatsApp", text: personalInfo.phone, href: `tel:${personalInfo.phone}` },
 ];
 
 export default function ContactSection() {
   return (
-    <footer id="contact" className="border-t border-line pt-24 sm:pt-28">
+    <footer id="contact" className="on-dark mt-28 bg-red pb-8 pt-24 text-white selection:bg-ink sm:mt-40 sm:pt-32">
       <div className="wrap">
-        <h2 className="h2">Get in touch</h2>
-        <p className="lede">{personalInfo.availability}. Email works best for opportunities and collaborations.</p>
-
+        <h2 className="h2 text-white">{personalInfo.availability}</h2>
         <a
           href={`mailto:${personalInfo.email}`}
-          className="link mt-12 inline-block break-all font-mono text-[30px] font-medium leading-tight tracking-tight text-ink hover:text-crimson sm:text-[52px] lg:text-[76px]"
+          className="mt-10 inline-block font-display text-[clamp(1.35rem,5.6vw,5.6rem)] font-extrabold leading-[1.1] tracking-[-0.04em] underline decoration-white/40 decoration-[0.05em] underline-offset-[0.14em] transition-colors duration-200 hover:decoration-white"
         >
           {personalInfo.email}
         </a>
-
-        <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-          <CopyButton value={personalInfo.email} label="email" />
-          <a href={personalInfo.resumeUrl} download="Mohammad_Ali_Nabil_Resume.pdf" className="btn-ghost">
+        <div className="mt-10 flex flex-wrap gap-3">
+          <CopyButton value={personalInfo.email} label="Copy the email" className="btn-dark hover:!bg-black" />
+          <a href={personalInfo.resumeUrl} download="Mohammad_Ali_Nabil_Resume.pdf" className="btn-light">
             Download the resume
           </a>
         </div>
-
-        <dl className="mt-20 grid grid-cols-1 border-t border-line-strong sm:grid-cols-2 lg:grid-cols-4">
-          {PROFILES.map((p) => (
-            <div key={p.name} className="border-b border-line py-5 lg:border-b-0 lg:pr-6">
-              <dt className="label">{p.name}</dt>
-              <dd className="mt-2">
-                <a href={p.href} target="_blank" rel="noopener noreferrer" className="link font-mono text-[14px] text-ink">
-                  {p.handle}
+        <dl className="mt-24 grid grid-cols-1 gap-x-8 gap-y-6 sm:grid-cols-2 lg:grid-cols-4">
+          {PROFILES.map((profile) => (
+            <div key={profile.name}>
+              <dt className="text-[16px] font-medium">{profile.name}</dt>
+              <dd>
+                <a
+                  href={profile.href}
+                  {...(profile.href.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+                  className="inline-block py-1.5 text-[19px] font-semibold underline decoration-white/50 underline-offset-4 hover:decoration-white"
+                >
+                  {profile.text}
                 </a>
               </dd>
             </div>
           ))}
-          <div className="border-b border-line py-5 lg:border-b-0">
-            <dt className="label">Phone and local time</dt>
-            <dd className="mt-2 font-mono text-[14px] text-ink">
-              <a href={`tel:${personalInfo.phone}`} className="link">
-                {personalInfo.phone}
-              </a>
-              <span className="ml-3 text-muted">
-                Dhaka <DhakaTime />
-              </span>
-            </dd>
-          </div>
         </dl>
-
-        <div className="mt-16 flex flex-col gap-2 border-t border-line py-8 font-mono text-[12px] text-muted sm:flex-row sm:justify-between">
-          <span>© {new Date().getFullYear()} {personalInfo.name}</span>
-          <span>Product names and logos are trademarks of their owners.</span>
-        </div>
+        <p className="mt-20 flex flex-wrap justify-between gap-x-8 gap-y-1 text-[15px] font-medium">
+          <span>{personalInfo.name}</span>
+          <span>{personalInfo.location}</span>
+        </p>
       </div>
     </footer>
   );

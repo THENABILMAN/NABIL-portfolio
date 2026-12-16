@@ -4,8 +4,8 @@
 
 | Layer | Implementation |
 | :--- | :--- |
-| Frontend | Next.js 16 App Router, Tailwind, Framer Motion |
-| Chat UI | `src/components/terminal/TerminalWidget.tsx` |
+| Frontend | Next.js 16 App Router, Tailwind, WebGL2 chrome in `src/lib/chrome/` |
+| Chat UI | `src/components/agent/Agent.tsx` |
 | Proxy | `src/app/api/chat/route.ts` and `stream/route.ts` forward to FastAPI |
 | Digital twin | FastAPI (`backend/main.py`) |
 | Canonical knowledge | YAML under `backend/knowledge/` |
@@ -35,7 +35,7 @@ This backend is **not** a LangGraph or CrewAI multi-agent runtime. It is a retri
 
 ## Knowledge
 
-`backend/knowledge/` is the source of truth. `src/data/canonical.json` is the exported public subset the frontend renders. Skill levels in `TechnicalKnowledgeGraph.tsx` are currently maintained by hand.
+`backend/knowledge/` is the source of truth. `src/data/canonical.json` and `src/data/case-studies.json` are the exported public subset the frontend renders.
 
 ## Security
 

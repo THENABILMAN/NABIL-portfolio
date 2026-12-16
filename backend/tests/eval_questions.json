@@ -374,7 +374,7 @@
     "id": "qp04",
     "question": "What is JARVIS?",
     "category": "projects",
-    "expected_entity": "jarvis",
+    "expected_entity": "jarvis-man",
     "grounding_required": true,
     "uncertainty_expected": false
   },
@@ -391,6 +391,60 @@
     "question": "How does FITMAN work?",
     "category": "projects",
     "expected_entity": "fitman",
+    "grounding_required": true,
+    "uncertainty_expected": false
+  },
+  {
+    "id": "qc01",
+    "question": "What is Chikitsync?",
+    "category": "projects",
+    "expected_entity": "medimatch-ai",
+    "expected_claim_status": "BUILT",
+    "grounding_required": true,
+    "uncertainty_expected": false
+  },
+  {
+    "id": "qc02",
+    "question": "What is MediMatch AI?",
+    "category": "projects",
+    "expected_entity": "medimatch-ai",
+    "expected_claim_status": "BUILT",
+    "grounding_required": true,
+    "uncertainty_expected": false
+  },
+  {
+    "id": "qc03",
+    "question": "How does JARVIS-MAN work?",
+    "category": "projects",
+    "expected_entity": "jarvis-man",
+    "expected_claim_status": "BUILT",
+    "grounding_required": true,
+    "uncertainty_expected": false
+  },
+  {
+    "id": "qc04",
+    "question": "Tell me about Jarvis",
+    "category": "projects",
+    "expected_entity": "jarvis-man",
+    "expected_claim_status": "BUILT",
+    "grounding_required": true,
+    "uncertainty_expected": false
+  },
+  {
+    "id": "qc05",
+    "question": "What was the JARVIS Voice Assistant?",
+    "category": "projects",
+    "expected_entity": "jarvis",
+    "expected_claim_status": "BUILT",
+    "grounding_required": true,
+    "uncertainty_expected": false
+  },
+  {
+    "id": "qc06",
+    "question": "How accurate is the finger mouse?",
+    "category": "projects",
+    "expected_entity": "jarvis-man",
+    "expected_claim_status": "BUILT",
     "grounding_required": true,
     "uncertainty_expected": false
   }

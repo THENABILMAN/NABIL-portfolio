@@ -16,7 +16,7 @@ REFUSAL = "I don't have enough verified information in Nabil's portfolio knowled
 STOPWORDS = {
     "a", "about", "an", "and", "any", "are", "as", "at", "be", "by", "can", "did", "do",
     "does", "for", "from", "has", "have", "he", "him", "his", "how", "in", "is", "it",
-    "know", "knows", "me", "nabil", "of", "on", "or", "please", "tell", "that", "the",
+    "know", "knows", "me", "more", "nabil", "of", "on", "or", "please", "tell", "that", "the",
     "this", "to", "use", "used", "uses", "was", "what", "when", "where", "which", "who",
     "why", "with", "you", "your",
 }
@@ -30,11 +30,17 @@ KNOWN_COMPANIES = (
 )
 
 PROJECT_ALIASES = {
+    "chikitsync": "medimatch-ai",
     "medimatch": "medimatch-ai",
     "texttosql": "texttosql",
     "text to sql": "texttosql",
     "text-to-sql": "texttosql",
-    "jarvis": "jarvis",
+    # The first version must be asked for by name; plain "jarvis" means JARVIS-MAN.
+    "jarvis voice assistant": "jarvis",
+    "first jarvis": "jarvis",
+    "old jarvis": "jarvis",
+    "jarvis": "jarvis-man",
+    "finger mouse": "jarvis-man",
     "vision agent": "livekit-vision-agent",
     "agent chatbot": "autonomous-agent-system",
     "langchain documentation": "rag-agent",
@@ -98,6 +104,26 @@ def as_text(value: Any) -> str:
     return "" if value is None else str(value)
 
 
+def case_study_text(section: Dict[str, Any]) -> str:
+    """Plain text of a case study section, so its tables and figures are searchable too."""
+    parts: List[str] = []
+    for block in section["blocks"]:
+        if "bars" in block:
+            bars = block["bars"]
+            parts.append(bars["caption"])
+            for row in bars["rows"]:
+                shown = [f"{name} {value}" for name, value in zip(bars["series"], row["shown"])]
+                parts.append(f"{row['label']}: {', '.join(shown)}.")
+        elif "table" in block:
+            parts.append(block["table"]["caption"])
+            parts.extend(", ".join(row) + "." for row in block["table"]["rows"])
+        elif "flow" in block:
+            parts.extend(f"{step['label']}: {step['note']}" for step in block["flow"]["steps"])
+        elif "image" not in block:
+            parts.append(as_text(block.get("p") or block.get("list") or f"{block['h']}."))
+    return " ".join(parts)
+
+
 @dataclass
 class FastAnswer:
     answer: str
@@ -120,6 +146,7 @@ class KnowledgeStore:
         self.skills: List[Dict[str, Any]] = []
         self.claims: List[Dict[str, Any]] = []
         self.benchmarks: List[Dict[str, Any]] = []
+        self.case_studies: List[Dict[str, Any]] = []
         self.philosophy: str = ""
         self.aspirations: str = ""
         self.entities: Dict[str, Dict[str, Any]] = {}
@@ -145,6 +172,9 @@ class KnowledgeStore:
         self.claims = self._read_yaml(self.root / "claims" / "claims.yaml") or []
         bench = self._read_yaml(self.root / "benchmarks" / "catalog.yaml")
         self.benchmarks = bench.get("benchmarks", [])
+        self.case_studies = [
+            self._read_yaml(p) for p in sorted((self.root / "case-studies").glob("*.yaml"))
+        ]
         phil = self.root / "philosophy" / "engineering.md"
         asp = self.root / "aspirations" / "future.md"
         self.philosophy = phil.read_text(encoding="utf-8") if phil.exists() else ""
@@ -288,6 +318,18 @@ class KnowledgeStore:
                     "confidence": proj.get("confidence", "medium"),
                     "source_url": proj.get("github") or "",
                 })
+
+        for study in self.case_studies:
+            proj = self.entities.get(study["project"], {})
+            extra = {
+                "claim_status": proj.get("claim_status", "UNVERIFIED"),
+                "confidence": proj.get("confidence", "medium"),
+                "source_url": proj.get("github") or "",
+            }
+            add(study["project"], "project", "case study: abstract", f"{study['title']}. {study['abstract']}", extra)
+            for section in study["sections"]:
+                add(study["project"], "project", f"case study: {section['heading'].lower()}",
+                    f"{proj.get('name')}, {section['heading']}. {case_study_text(section)}", extra)
 
         for sk in self.skills:
             add(sk["id"], "skill", "overview",
@@ -696,7 +738,7 @@ class KnowledgeStore:
 
     def _project_answer(self, proj: Dict[str, Any]) -> str:
         rows = [
-            ("Status", proj.get("status")),
+            ("Status", (proj.get("status") or "").replace("_", " ")),
             ("Problem", proj.get("problem")),
             ("Architecture", proj.get("architecture")),
             ("What Nabil built", proj.get("nabil_contribution")),

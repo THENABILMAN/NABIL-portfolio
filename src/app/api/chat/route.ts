@@ -19,7 +19,7 @@ function backendUnavailable(): TwinResponse {
     sources: [],
     claims: [],
     entity: null,
-    model: "frontend-guard",
+    model: "unavailable",
   };
 }
 

@@ -43,7 +43,7 @@ demo: null
 evidence:
 - type: github
   source: https://github.com/THENABILMAN/TEXTtoSQL
-  description: Project repository, read 2026-11-25
+  description: Project repository, read 2026-12-16
 - type: resume
   source: public/resume.pdf
   description: Project listed on resume

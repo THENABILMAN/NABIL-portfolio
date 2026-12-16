@@ -58,15 +58,31 @@ def test_fitman_not_production():
     store = KnowledgeStore()
     ans = store.fast_resolve("How does FITMAN work?")
     assert ans.entity_id == "fitman"
-    assert "production" not in ans.answer.lower().split("active_development")[0] or "active_development" in ans.answer
-    assert "active_development" in ans.answer
+    assert "active development" in ans.answer
+    assert "Not production" in ans.answer
     assert "< 300" not in ans.answer and "<300" not in ans.answer
 
 
 def test_medimatch_is_not_production():
     ans = KnowledgeStore().fast_resolve("What is MediMatch AI?")
     assert ans.entity_id == "medimatch-ai"
-    assert "active_development" in ans.answer and "Not in production" in ans.answer
+    assert "active development" in ans.answer and "Not in production" in ans.answer
+
+
+def test_case_studies_belong_to_real_projects_and_are_searchable():
+    store = KnowledgeStore()
+    assert {s["slug"] for s in store.case_studies} == {"chikitsync", "texttosql", "jarvis-man"}
+    for study in store.case_studies:
+        project = store.project_by_id(study["project"])
+        assert project and project["github"], study["slug"]
+        for section in study["sections"]:
+            for block in section["blocks"]:
+                for row in block.get("bars", {}).get("rows", []):
+                    assert len(row["values"]) == len(row["shown"]) == len(block["bars"]["series"]), row
+                for row in block.get("table", {}).get("rows", []):
+                    assert len(row) == len(block["table"]["head"]) and all(isinstance(c, str) for c in row), row
+    hits = store.lexical_search("back-propagation Adam NumPy gesture network")
+    assert hits and hits[0]["metadata"]["entity_id"] == "jarvis-man"
 
 
 def test_fitman_does_not_claim_langgraph():

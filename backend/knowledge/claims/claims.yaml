@@ -83,13 +83,13 @@
   entity_id: fitman
   evidence: [resume]
 - id: claim-medimatch-built
-  claim: Nabil built MediMatch AI, a doctor matching and booking platform with FastAPI, LangGraph and React.
+  claim: Nabil built Chikitsync (formerly MediMatch AI), a doctor matching and serial booking platform with FastAPI, LangGraph and React.
   status: BUILT
   confidence: high
   entity_id: medimatch-ai
   evidence: [github, resume]
 - id: claim-medimatch-production
-  claim: MediMatch AI is deployed in production with patients.
+  claim: Chikitsync is deployed in production with patients.
   status: UNVERIFIED
   confidence: none
   entity_id: medimatch-ai

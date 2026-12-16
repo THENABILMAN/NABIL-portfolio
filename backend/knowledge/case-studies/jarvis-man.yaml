@@ -1,0 +1,93 @@
+slug: jarvis-man
+project: jarvis-man
+object: wave
+title: An assistant that stays on the laptop, and the small network that lets a hand drive it
+finding: A network I wrote in plain NumPy caught 74 of 90 clicks. My hand-written rules caught 12.
+abstract: >-
+  JARVIS-MAN listens, sees, speaks and controls a Windows PC with every model running on one laptop with a 6 GB GPU. Two
+  problems shaped it. A small model sometimes says it did something without doing it, so code checks for the action and
+  asks again. And a webcam can replace a mouse only if it recognises a pinch, where rules written by hand caught 12 of 90
+  left clicks. A network of 27,974 parameters, with back-propagation and Adam written out in NumPy, caught 74 of 90 on
+  recordings left out of its training.
+facts:
+  - {value: 74 of 90, label: 'left clicks caught, against 12 for rules'}
+  - {value: '27,974', label: parameters in the gesture network}
+  - {value: '28', label: tools the assistant can call}
+sections:
+  - heading: Introduction
+    blocks:
+      - p: >-
+          Many voice assistants send speech to a server. JARVIS-MAN keeps speech recognition, vision, reasoning and speech
+          on the user's own machine. It uses the internet only for websites and searches [1].
+      - p: >-
+          Running locally means a small model, and its mistakes matter more once it can close apps or shut down the PC.
+          This study covers how code contains those mistakes, and how a hand became the mouse.
+  - heading: System
+    blocks:
+      - flow:
+          caption: One spoken request.
+          steps:
+            - {label: Hearing, kind: model, note: 'Silero detects speech and Whisper small.en writes it down.'}
+            - {label: Thinking, kind: model, note: 'Qwen3-VL 4B reads the words, the memory and the camera image.'}
+            - {label: Checking, kind: code, note: 'Code catches a claimed action that had no tool call, and asks again.'}
+            - {label: Acting, kind: code, note: 'A tool runs. Risky ones wait for a yes.'}
+            - {label: Speaking, kind: model, note: 'Kokoro reads the reply aloud on the CPU.'}
+      - table:
+          caption: 'What it costs on an RTX 4050 laptop GPU with 6 GB, from the project README.'
+          head: [Measure, Result]
+          rows:
+            - [Graphics memory for the language model, about 3.5 GB]
+            - [Graphics memory for Whisper, about 0.35 GB]
+            - [Speech to text, about 0.2 s]
+            - ['First words of a reply, with a camera image', about 1.7 s]
+  - heading: Method
+    blocks:
+      - h: A yes that the model cannot fake
+      - p: >-
+          Shutting down, restarting and signing out are parked instead of run. The action goes ahead only if the user's very
+          next words say yes, and code checks those words. The model cannot approve its own request, and the offer expires
+          after 60 seconds [2].
+      - h: Memory that learns in the quiet
+      - p: >-
+          After 12 seconds of silence, JARVIS-MAN rereads the conversation and stores lasting facts in SQLite. Learning
+          stops the moment the user speaks. The three most relevant facts are recalled by meaning, and the user can ask it
+          to forget.
+      - h: Seeing a hand as 50 numbers
+      - p: >-
+          MediaPipe finds 21 points on the hand, which become 50 features. The network sees them at three moments across
+          0.14 seconds, because a tap is a movement and not a pose [3].
+      - h: A network written from scratch
+      - p: >-
+          Two hidden layers of 128 and 64 units separate six hand states. Training runs in plain NumPy on the CPU, and one
+          prediction takes less than a millisecond [4].
+  - heading: Results
+    blocks:
+      - p: Each of three recordings was left out of training once and used only for testing.
+      - bars:
+          caption: Gestures and clicks on recordings left out of training. Higher is better.
+          series: [Hand-written rules, Trained network]
+          rows:
+            - {label: Gestures recognised, values: [59.2, 87.4], shown: ['59.2%', '87.4%']}
+            - {label: Left clicks caught, values: [13, 82], shown: ['12 of 90', '74 of 90']}
+            - {label: Right clicks caught, values: [11, 64], shown: ['6 of 56', '36 of 56']}
+      - p: >-
+          Clicks that nobody made fell from 39 to 12 over 7.2 minutes. To reach other hands, I added 15,717 hands of 7,977
+          people from the public HaGRIDv2 dataset [5], then tested on 3,356 hands of people in no training data.
+      - table:
+          caption: 'Posed photos of 1,263 people the network had never seen.'
+          head: [Measure, My recordings only, With HaGRIDv2]
+          rows:
+            - ['Gestures recognised, average of five', 89.0%, 98.9%]
+            - [Other hand shapes taken for a click, 1.9%, 0.2%]
+  - heading: Limits
+    blocks:
+      - p: >-
+          All three click recordings are of one person. The wider test uses posed photos, so it cannot say how well
+          strangers will tap. I also tuned the rules and the training while looking at these recordings, so only new ones
+          would be a fully independent test.
+references:
+  - {label: Project README, url: 'https://github.com/THENABILMAN/JARVIS-MAN#readme'}
+  - {label: 'Confirmation layer, safety.py', url: 'https://github.com/THENABILMAN/JARVIS-MAN/blob/main/src/jarvis/tools/safety.py'}
+  - {label: 'Features and network, model.py', url: 'https://github.com/THENABILMAN/JARVIS-MAN/blob/main/src/jarvis/hands/model.py'}
+  - {label: 'Training, train.py', url: 'https://github.com/THENABILMAN/JARVIS-MAN/blob/main/src/jarvis/hands/train.py'}
+  - {label: 'Nuzhdin et al., HaGRIDv2, 2024', url: 'https://arxiv.org/abs/2412.01508'}

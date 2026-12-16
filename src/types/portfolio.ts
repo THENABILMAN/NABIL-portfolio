@@ -91,12 +91,4 @@ export interface SkillItem {
   group: string;
   /** Names of the projects or roles the knowledge base cites as evidence. */
   usedIn: string[];
-  /** Local logo under /icons, when one exists. */
-  icon?: { src: string; ink?: boolean };
-}
-
-export interface SkillCategory {
-  title: string;
-  id: string;
-  skills: SkillItem[];
 }

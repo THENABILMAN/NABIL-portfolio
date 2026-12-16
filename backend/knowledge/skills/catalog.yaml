@@ -5,7 +5,7 @@ skills:
     level: Primary
     status: BUILT
     context: professional_and_personal
-    evidence: [data-island, medimatch-ai, texttosql, fitman, portfolio-digital-twin]
+    evidence: [jarvis-man, data-island, medimatch-ai, texttosql, fitman, portfolio-digital-twin]
   - id: fastapi
     name: FastAPI
     group: Backend and data
@@ -48,7 +48,7 @@ skills:
     status: BUILT
     context: personal
     evidence: [medimatch-ai, autonomous-agent-system]
-    notes: Used in MediMatch AI and the AI Agent Chatbot. This portfolio digital twin is not a LangGraph multi-agent system.
+    notes: Used in Chikitsync and the AI Agent Chatbot. This portfolio digital twin is not a LangGraph multi-agent system.
   - id: rag
     name: RAG
     group: LLM and agents
@@ -83,21 +83,21 @@ skills:
     level: Experimental
     status: EXPERIMENTAL
     context: personal
-    evidence: [jarvis, realtime-voice-agent, livekit-vision-agent]
+    evidence: [jarvis-man, jarvis, realtime-voice-agent, livekit-vision-agent]
   - id: voice-ai
     name: Voice AI (STT/TTS)
     group: Voice
     level: Hands-on
     status: EXPERIMENTAL
     context: personal
-    evidence: [jarvis, realtime-voice-agent, bangla-voice-agent]
+    evidence: [jarvis-man, jarvis, realtime-voice-agent, bangla-voice-agent]
   - id: whisper
     name: Whisper STT
     group: Voice
     level: Hands-on
     status: BUILT
     context: personal
-    evidence: [bangla-voice-agent]
+    evidence: [jarvis-man, bangla-voice-agent]
   - id: pytorch
     name: PyTorch
     group: Machine learning
@@ -157,7 +157,7 @@ skills:
     level: Experimental
     status: EXPERIMENTAL
     context: personal
-    evidence: [medimatch-ai]
+    evidence: [jarvis-man, medimatch-ai]
     notes: Local Qwen/Gemma GGUF experiments on RTX 4050 6GB.
   - id: supabase
     name: Supabase / PostgreSQL
@@ -208,7 +208,7 @@ skills:
     status: UNVERIFIED
     context: personal
     evidence: [medimatch-ai, jarvis]
-    notes: Docker files exist in the MediMatch AI and JARVIS repositories.
+    notes: Docker files exist in the Chikitsync and JARVIS repositories.
   - id: crewai
     name: CrewAI / AutoGen
     group: LLM and agents
@@ -230,7 +230,7 @@ skills:
     level: Working knowledge
     status: BUILT
     context: personal
-    evidence: [neural-network-numpy]
+    evidence: [jarvis-man, neural-network-numpy]
   - id: scikit-learn
     name: Scikit-learn
     group: Machine learning

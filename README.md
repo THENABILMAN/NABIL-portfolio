@@ -1,6 +1,6 @@
 # Mohammad Ali Nabil — AI Engineer Portfolio
 
-A portfolio site with a digital twin you can question. Ask it about my projects, skills, or experience in the on-page terminal, and it answers from a structured knowledge base. If the evidence isn't there, it says so instead of guessing.
+A portfolio site with a digital twin you can question. Ask it about my projects, skills, or experience on the page, and it answers from a structured knowledge base. If the evidence isn't there, it says so instead of guessing.
 
 **[Live site](https://thenabilman.vercel.app/)** · **[FITMAN demo](https://fitmanver.vercel.app/)** · **[GitHub](https://github.com/THENABILMAN)** · **[Resume](https://thenabilman.vercel.app/resume.pdf)**
 
@@ -21,7 +21,7 @@ Visitor → Next.js /api/chat → FastAPI
                                                         (quote it if no LLM responds)
 ```
 
-Every response returns `{ answer, grounded, confidence, sources, claims, entity, model }`, and the terminal displays them, so a visitor can see where an answer came from.
+Every response returns `{ answer, grounded, confidence, sources, claims, entity, model }`, and the page shows the sources, so a visitor can see where an answer came from.
 
 The design rules:
 
@@ -36,7 +36,7 @@ This is a retrieval-grounded service, not a multi-agent system. LangGraph appear
 
 | Layer | Technology |
 | :--- | :--- |
-| Frontend | Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS, Framer Motion, Lenis |
+| Frontend | Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS, WebGL2 for the chrome |
 | Backend | FastAPI, Python 3.11+ |
 | Retrieval | MongoDB Atlas Vector Search with Hugging Face `all-mpnet-base-v2` embeddings, plus lexical search over the YAML |
 | Generation | Open Hugging Face model on vLLM, with OpenRouter fallbacks |
@@ -46,6 +46,9 @@ This is a retrieval-grounded service, not a multi-agent system. LangGraph appear
 
 | Project | Status | Link |
 | :--- | :--- | :--- |
+| [Chikitsync](https://thenabilman.vercel.app/work/chikitsync): symptoms to a doctor's serial number | In development | [Repo](https://github.com/THENABILMAN/MEDIMATCH-AI) |
+| [TEXTtoSQL](https://thenabilman.vercel.app/work/texttosql): offline SQL lab on a pendrive | Experimental | [Repo](https://github.com/THENABILMAN/TEXTtoSQL) |
+| [JARVIS-MAN](https://thenabilman.vercel.app/work/jarvis-man): local voice and vision assistant | In development | [Repo](https://github.com/THENABILMAN/JARVIS-MAN) |
 | FITMAN: AI fitness and nutrition coaching platform | Active development | [Demo](https://fitmanver.vercel.app/) |
 | AI Resume Analyzer & Matcher | Completed | [Repo](https://github.com/THENABILMAN/THENABILMAN_AI_Resume-Analyzer) |
 | Real-Time AI Voice Agent | Completed | [Repo](https://github.com/THENABILMAN/THENABILMAN_AI_Voice_Agent) |

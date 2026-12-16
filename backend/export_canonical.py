@@ -11,10 +11,12 @@ from knowledge_store import KnowledgeStore
 
 
 def main() -> None:
-    payload = KnowledgeStore().export_public_dict()
-    out = ROOT / "src" / "data" / "canonical.json"
-    out.write_text(json.dumps(payload, indent=2, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
-    print(f"Wrote {out}")
+    store = KnowledgeStore()
+    # Case studies are a separate file so they stay out of the browser bundle.
+    for name, payload in (("canonical", store.export_public_dict()), ("case-studies", store.case_studies)):
+        out = ROOT / "src" / "data" / f"{name}.json"
+        out.write_text(json.dumps(payload, indent=2, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
+        print(f"Wrote {out}")
 
 
 if __name__ == "__main__":

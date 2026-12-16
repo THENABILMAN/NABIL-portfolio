@@ -1,54 +1,61 @@
 id: medimatch-ai
-name: MediMatch AI
+name: Chikitsync
+former_name: MediMatch AI
 type: project
 status: active_development
 claim_status: BUILT
 confidence: high
-one_line: Doctor matching and booking platform for Bangladesh.
-problem: Patients need to find a suitable verified doctor from symptoms described in their own words.
-goal: Take symptoms in English, Bangla or Banglish, show suitable doctors with live schedules, and book a time.
-nabil_contribution: Built a LangGraph assistant, vector search over doctors, transactional booking, and patient,
-  doctor and admin web portals. Emergency rules run before any model, so an alert never depends on the LLM.
-architecture: React web app → FastAPI → emergency rules → LangGraph assistant → MongoDB vector search → Supabase
-  Postgres. Postgres is the source of truth and MongoDB is only a search index.
+one_line: Takes a patient in Bangladesh from symptoms to a doctor's serial number.
+problem: Patients in Bangladesh describe illness in English, Bangla or Banglish, choose a specialist by guesswork and
+  wait at a chamber by serial number.
+goal: Ask about the symptoms, suggest a specialty, show doctors in the patient's city, and give a serial number.
+nabil_contribution: Built the FastAPI backend, a LangGraph assistant on local models, vector search over doctors, serial
+  booking in Postgres, prescription reading, and web and Flutter apps. Emergency rules run before any model, so an alert
+  never depends on the LLM.
+architecture: React and Flutter apps → FastAPI → emergency rules → LangGraph assistant on local models → MongoDB vector
+  search → Supabase Postgres. Postgres is the source of truth and MongoDB is only a search index.
 technologies:
 - Python
 - FastAPI
 - LangGraph
-- Ollama (Gemma)
+- Ollama (Gemma 4 E4B)
+- Qwen3-VL 4B
 - MongoDB Vector Search
 - bge-m3
 - Supabase
 - PostgreSQL
 - React 19
 - TypeScript
+- Flutter
 - Docker
 - Playwright
-data_flow: Symptoms → emergency rules → LangGraph assistant → vector search → doctors re-read from Postgres → booking
+data_flow: Symptoms → emergency rules → LangGraph assistant → vector search → doctors re-read from Postgres →
+  serial number
 decisions:
-- Double booking is prevented with a Postgres exclusion constraint and row locking.
-- Only approved doctors can be found or booked.
+- A Postgres function locks the day's sitting, so a serial number is never given twice.
 - Every table with user data has Row-Level Security.
 challenges: Not documented
 solutions: Not documented
-results: 1,120 backend tests and 130 Playwright tests, 20 simultaneous booking requests
-  tested against one slot, and 48 attack attempts all blocked on the local stack. A 28-query retrieval evaluation
-  on demo data reached 96.4% Hit@3 and 38.1% Precision@3. 7,537 directory doctors were imported, with 2,846 free-text
-  specialties mapped to 28.
+results: 1,129 backend, 101 Vitest, 230 Playwright and 65 Flutter tests pass, by the project guide of 2026-12-16.
+  20 patients booking at the same moment each get a different serial. 48 attack attempts were all blocked on the local
+  stack. A 28-query retrieval evaluation on demo data reached 96.4% Hit@3 and 38.1% Precision@3. On wording they had not
+  seen, the emergency rules missed 61% to 88% of phrases, which is the main open problem.
 benchmarks:
 - medimatch-hit3
 - medimatch-precision3
+- medimatch-rules-unseen
 limitations:
-- 'Not in production: the Flutter app and production deployment are still to come.'
+- 'Not in production: it is a university project, not a launched medical service.'
 - Retrieval was measured on demo data with 3 specialties, where a precision near 33% is close to random choice.
-- The assistant never diagnoses or prescribes, and its output guard is not a reliable filter on unseen replies.
+- The assistant never prescribes. It names a likely cause for a doctor to confirm, and no clinician has reviewed it.
+- Emergencies depend on fixed rules alone, and those rules miss wording they have not seen.
 future_improvements: Not documented
 github: https://github.com/THENABILMAN/MEDIMATCH-AI
 demo: null
 evidence:
 - type: github
   source: https://github.com/THENABILMAN/MEDIMATCH-AI
-  description: Project repository, read 2026-11-25
+  description: Project repository, read 2026-12-16
 - type: resume
   source: public/resume.pdf
-  description: Project listed on resume
+  description: Project listed on resume as MediMatch AI

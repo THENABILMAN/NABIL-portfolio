@@ -4,21 +4,24 @@ import type {
   Experience,
   Project,
   ProjectCategoryKey,
-  SkillCategory,
   SkillItem,
 } from "@/types/portfolio";
 
 type CanonicalProject = (typeof canonical.projects)[number];
 
 /** Resume order; projects not listed keep their place after these. */
-const SHOWCASE_ORDER = ["medimatch-ai", "texttosql", "fitman", "jarvis", "rag-agent"];
+const SHOWCASE_ORDER = ["medimatch-ai", "texttosql", "jarvis-man", "fitman", "jarvis", "rag-agent"];
 const rank = (id: string) => (SHOWCASE_ORDER.indexOf(id) + 1 || SHOWCASE_ORDER.length + 1);
+
+/** The three projects with a case study. Everything else is shown as learning work. */
+const FLAGSHIPS = new Set(["medimatch-ai", "texttosql", "jarvis-man"]);
 
 const HIDDEN_FROM_SHOWCASE = new Set(["portfolio-digital-twin"]);
 
 const CATEGORY: Record<string, { label: string; key: ProjectCategoryKey }> = {
   "medimatch-ai": { label: "Full-Stack & Agents", key: "fullstack" },
   texttosql: { label: "Agentic & NLP", key: "agentic" },
+  "jarvis-man": { label: "Voice & Real-Time", key: "voice" },
   jarvis: { label: "Voice & Real-Time", key: "voice" },
   "livekit-vision-agent": { label: "Computer Vision", key: "vision" },
   fitman: { label: "Full-Stack & Multi-Agent", key: "fullstack" },
@@ -44,11 +47,11 @@ function optionalUrl(value: unknown): string | undefined {
 function statusDisplay(status: string): { label: string; type: Project["statusType"] } {
   switch (status) {
     case "active_development":
-      return { label: "Active development", type: "active" };
+      return { label: "In development", type: "active" };
     case "experimental":
       return { label: "Experimental", type: "experimental" };
     case "prototype":
-      return { label: "Active prototype", type: "prototype" };
+      return { label: "Prototype", type: "prototype" };
     case "completed":
       return { label: "Completed", type: "completed" };
     default:
@@ -84,7 +87,7 @@ function mapProject(p: CanonicalProject): Project {
     categoryKey: cat.key,
     status: st.label,
     statusType: st.type,
-    featured: p.id === "medimatch-ai",
+    featured: FLAGSHIPS.has(p.id),
     techStack: p.technologies ?? [],
     githubUrl: optionalUrl(p.github),
     demoUrl: optionalUrl(p.demo),
@@ -179,42 +182,6 @@ const EVIDENCE_NAME: Record<string, string> = Object.fromEntries([
   ["portfolio-digital-twin", "this site"],
 ]);
 
-/** Skill id → logo file in public/icons (fetched by the taste skill's icons.mjs). */
-const SKILL_ICON: Record<string, { src: string; ink?: boolean }> = {
-  python: { src: "/icons/python.svg" },
-  fastapi: { src: "/icons/fastapi.svg" },
-  typescript: { src: "/icons/typescript.svg" },
-  react: { src: "/icons/react.svg" },
-  nextjs: { src: "/icons/nextjs.svg" },
-  langchain: { src: "/icons/langchain.svg", ink: true },
-  pinecone: { src: "/icons/pinecone.svg", ink: true },
-  chroma: { src: "/icons/chroma.svg" },
-  livekit: { src: "/icons/livekit.svg" },
-  pytorch: { src: "/icons/pytorch.svg" },
-  supabase: { src: "/icons/supabase.svg" },
-  opencv: { src: "/icons/opencv.svg" },
-  groq: { src: "/icons/groq.svg" },
-  docker: { src: "/icons/docker.svg" },
-  ollama: { src: "/icons/ollama.svg", ink: true },
-  java: { src: "/icons/java.svg" },
-  cpp: { src: "/icons/c-plusplus.svg" },
-};
-
-function iconFor(id: string, name: string): SkillItem["icon"] {
-  const key = id.toLowerCase();
-  if (SKILL_ICON[key]) return SKILL_ICON[key];
-  const n = name.toLowerCase();
-  if (n.startsWith("next")) return SKILL_ICON.nextjs;
-  if (n.includes("supabase")) return SKILL_ICON.supabase;
-  if (n.includes("opencv")) return SKILL_ICON.opencv;
-  if (n.includes("ollama")) return SKILL_ICON.ollama;
-  if (n.includes("selenium")) return { src: "/icons/selenium.svg" };
-  if (n.includes("hugging face")) return { src: "/icons/hugging-face.svg" };
-  if (n === "c++") return SKILL_ICON.cpp;
-  if (n === "java") return SKILL_ICON.java;
-  return undefined;
-}
-
 function toSkill(s: (typeof skillsRaw)[number]): SkillItem {
   const evidence = Array.isArray(s.evidence) ? (s.evidence as unknown[]) : [];
   return {
@@ -226,34 +193,10 @@ function toSkill(s: (typeof skillsRaw)[number]): SkillItem {
     usedIn: evidence
       .filter((e): e is string => typeof e === "string")
       .map((e) => EVIDENCE_NAME[e] ?? e),
-    icon: iconFor(s.id, s.name),
   };
 }
 
-export const skillCategories: SkillCategory[] = [
-  {
-    title: "Built",
-    id: "built",
-    skills: skillsRaw.filter((s) => s.status === "BUILT" || s.status === "VERIFIED").map(toSkill),
-  },
-  {
-    title: "Experimental",
-    id: "experimental",
-    skills: skillsRaw.filter((s) => s.status === "EXPERIMENTAL").map(toSkill),
-  },
-  {
-    title: "Learning",
-    id: "learning",
-    skills: skillsRaw.filter((s) => s.status === "LEARNING").map(toSkill),
-  },
-  {
-    title: "Unverified",
-    id: "unverified",
-    skills: skillsRaw.filter((s) => s.status === "UNVERIFIED").map(toSkill),
-  },
-];
-
-/** The same skills by domain, strongest evidence first inside each. */
+/** Skills by domain, strongest evidence first inside each. */
 const TAG_ORDER = ["VERIFIED", "BUILT", "EXPERIMENTAL", "LEARNING", "UNVERIFIED"];
 export const skillGroups = [...new Set(skillsRaw.map((s) => s.group))].map((title) => ({
   title,
@@ -262,29 +205,3 @@ export const skillGroups = [...new Set(skillsRaw.map((s) => s.group))].map((titl
     .map(toSkill)
     .sort((a, b) => TAG_ORDER.indexOf(a.tag) - TAG_ORDER.indexOf(b.tag)),
 }));
-
-export const cliCommands = {
-  help: [
-    "Available commands:",
-    "  whoami         Who Nabil is",
-    "  skills         Skills by area",
-    "  projects       Projects",
-    "  experience     Internship and education",
-    "  contact        Public contact channels",
-    "  system --info  How this digital twin works",
-    "  run-agent      Walk through one answer, step by step",
-    "  clear          Clear the terminal",
-  ].join("\n"),
-  bio: `${personalInfo.name}, ${personalInfo.headline}\n${personalInfo.location}`,
-  skills: skillGroups
-    .map((c) => `${c.title}: ${c.skills.map((s) => s.name).join(", ")}`)
-    .join("\n"),
-  projects: projects.map((p) => `- ${p.title}: ${p.subtitle}`).join("\n"),
-  experience: experience
-    .map(
-      (e) =>
-        `${e.role} @ ${e.company} (${e.period})\n${e.bullets.map((b) => `• ${b}`).join("\n")}`
-    )
-    .join("\n\n") + `\nEducation: ${education.degree} @ ${education.institution} (${education.period})`,
-  contact: `Email: ${personalInfo.email}\nPhone: ${personalInfo.phone}\nGitHub: ${personalInfo.github}\nLinkedIn: ${personalInfo.linkedin}`,
-};

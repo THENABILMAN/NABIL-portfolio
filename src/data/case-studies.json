@@ -1,0 +1,722 @@
+[
+  {
+    "slug": "chikitsync",
+    "project": "medimatch-ai",
+    "object": "cross",
+    "title": "Rules before models: from symptoms to a serial number in Bangladesh",
+    "finding": "My emergency rules pass the phrases I tuned them on. On phrases they had never seen, they missed up to 88%.",
+    "abstract": "Chikitsync takes a patient from a first message in English, Bangla or Banglish to a numbered place in a doctor's queue. Fixed rules check each message before any model runs, a local language model estimates the likely cause, and ordinary Python decides when to stop asking. Postgres alone gives out serial numbers, and 20 patients booking at the same moment receive 20 different serials. The most useful result is negative. On unseen wording the emergency rules missed between 61% and 88% of phrases, so a good score on known phrases says little about the next patient.",
+    "facts": [
+      {
+        "value": "7,537",
+        "label": "doctors in the searchable directory"
+      },
+      {
+        "value": "20 of 20",
+        "label": "simultaneous bookings given different serials"
+      },
+      {
+        "value": "1,129",
+        "label": "backend tests passing"
+      }
+    ],
+    "sections": [
+      {
+        "heading": "Introduction",
+        "blocks": [
+          {
+            "p": "A doctor's chamber in Bangladesh works by serial number. The patient has to know which kind of specialist to see, find one in their city, and then wait for a number to be called. The first step is the hardest, because people describe what they feel and not which department treats it."
+          },
+          {
+            "p": "A chatbot can hold that conversation, but a language model should not be trusted alone with an emergency, a booking or a medicine. The question behind Chikitsync is where to put the model, and where to keep it out [1]."
+          }
+        ]
+      },
+      {
+        "heading": "System",
+        "blocks": [
+          {
+            "p": "Each message passes through the same steps. The model only estimates. Code acts on the estimate [2]."
+          },
+          {
+            "flow": {
+              "caption": "One turn of the conversation.",
+              "steps": [
+                {
+                  "label": "Emergency rules",
+                  "kind": "code",
+                  "note": "English, Bangla and Banglish patterns. A match returns a fixed 999 message."
+                },
+                {
+                  "label": "Assessment",
+                  "kind": "model",
+                  "note": "Gemma 4 E4B reads the chat and returns findings, likely causes and a confidence."
+                },
+                {
+                  "label": "Decision",
+                  "kind": "code",
+                  "note": "Python asks another question, asks for the city, or searches."
+                },
+                {
+                  "label": "Doctor search",
+                  "kind": "code",
+                  "note": "MongoDB finds candidates, then Postgres is read again for the truth."
+                },
+                {
+                  "label": "Reply",
+                  "kind": "model",
+                  "note": "The model writes in the language the patient used."
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "heading": "Method",
+        "blocks": [
+          {
+            "h": "Emergencies never wait for a model"
+          },
+          {
+            "p": "Danger signs and self-harm are matched by fixed rules and answered with a fixed message. If the model is slow or offline, the 999 alert still appears."
+          },
+          {
+            "h": "Code decides when to stop asking"
+          },
+          {
+            "p": "The model reports how sure it is, but its confidence counts only after three questions and must reach 80 out of 100. The questions stop at eight. The specialty is restricted to names that exist in the database, so the model cannot invent a department [2]."
+          },
+          {
+            "h": "One source of truth"
+          },
+          {
+            "p": "MongoDB is a search index and nothing more. Every doctor it returns is read again from Postgres before a patient sees them, so an out-of-date index cannot put an outdated record on the screen."
+          },
+          {
+            "h": "Serial numbers when everyone books at once"
+          },
+          {
+            "p": "Booking is one database function that locks the doctor's sitting for that day. A test starts 20 patients at the same moment and checks that every one succeeds with a different serial. A second test sends 20 requests from one patient and checks that exactly one is accepted [3]."
+          },
+          {
+            "h": "The model reads prescriptions, rules choose medicines"
+          },
+          {
+            "p": "A local vision model copies the lines from a photo. Rules then match name, strength and form to a product. Only an exact match is selected for the patient, who confirms every line, and the pharmacy checks the photo before accepting."
+          }
+        ]
+      },
+      {
+        "heading": "Results",
+        "blocks": [
+          {
+            "p": "I scored the emergency rules on phrases they had not seen. Each batch was measured first, and only then used to improve the rules [4]."
+          },
+          {
+            "bars": {
+              "caption": "Emergency phrases the rules missed on first sight. Lower is better.",
+              "series": [
+                "Missed"
+              ],
+              "rows": [
+                {
+                  "label": "Audit, 118 phrases",
+                  "values": [
+                    79
+                  ],
+                  "shown": [
+                    "93 of 118"
+                  ]
+                },
+                {
+                  "label": "Second batch, 80 phrases",
+                  "values": [
+                    61
+                  ],
+                  "shown": [
+                    "49 of 80"
+                  ]
+                },
+                {
+                  "label": "Indirect wording, 81 phrases",
+                  "values": [
+                    88
+                  ],
+                  "shown": [
+                    "71 of 81"
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "table": {
+              "caption": "Other measurements, with the conditions that limit them.",
+              "head": [
+                "Measure",
+                "Result",
+                "Condition"
+              ],
+              "rows": [
+                [
+                  "A right doctor in the top three",
+                  "96.4%",
+                  "28 queries on demo data"
+                ],
+                [
+                  "Share of the top three that was right",
+                  "38.1%",
+                  "About 33% would be chance"
+                ],
+                [
+                  "Attacks blocked",
+                  "48 of 48",
+                  "Local stack, November 2026"
+                ],
+                [
+                  "Prescription lines found on one real page",
+                  "6 of 6",
+                  "4 had the right product ranked first"
+                ]
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "heading": "What failed",
+        "blocks": [
+          {
+            "list": [
+              "My first recommendation test scored 100%. It had passed the expected answer in with the query, so it could not fail. I withdrew it and wrote one that could.",
+              "An output guard built to catch unsafe replies let through all 16 it had never seen. It is not a reliable filter, and it is off by default.",
+              "Three local models were tried on a 6 GB laptop GPU. One took over 50 seconds and one invented doctors. Gemma 4 E4B got all three scripted patients right in 5 to 8 seconds [1]."
+            ]
+          }
+        ]
+      },
+      {
+        "heading": "Limits",
+        "blocks": [
+          {
+            "p": "Chikitsync is a university project and has not been launched. No clinician has reviewed its phrases or its assessments, and the rules are the only emergency check, so the missed phrases above are a real gap. In the demo, the fees of 1,000 partner doctors are made up."
+          }
+        ]
+      }
+    ],
+    "references": [
+      {
+        "label": "Project guide and decisions log",
+        "url": "https://github.com/THENABILMAN/MEDIMATCH-AI/blob/main/docs/PROJECT_GUIDE.md"
+      },
+      {
+        "label": "Assistant, graph.py",
+        "url": "https://github.com/THENABILMAN/MEDIMATCH-AI/blob/main/backend/app/ai/graph.py"
+      },
+      {
+        "label": "Booking tests, test_appointments.py",
+        "url": "https://github.com/THENABILMAN/MEDIMATCH-AI/blob/main/backend/tests/test_appointments.py"
+      },
+      {
+        "label": "Evaluation report",
+        "url": "https://github.com/THENABILMAN/MEDIMATCH-AI/blob/main/docs/EVAL_REPORT.md"
+      }
+    ]
+  },
+  {
+    "slug": "jarvis-man",
+    "project": "jarvis-man",
+    "object": "wave",
+    "title": "An assistant that stays on the laptop, and the small network that lets a hand drive it",
+    "finding": "A network I wrote in plain NumPy caught 74 of 90 clicks. My hand-written rules caught 12.",
+    "abstract": "JARVIS-MAN listens, sees, speaks and controls a Windows PC with every model running on one laptop with a 6 GB GPU. Two problems shaped it. A small model sometimes says it did something without doing it, so code checks for the action and asks again. And a webcam can replace a mouse only if it recognises a pinch, where rules written by hand caught 12 of 90 left clicks. A network of 27,974 parameters, with back-propagation and Adam written out in NumPy, caught 74 of 90 on recordings left out of its training.",
+    "facts": [
+      {
+        "value": "74 of 90",
+        "label": "left clicks caught, against 12 for rules"
+      },
+      {
+        "value": "27,974",
+        "label": "parameters in the gesture network"
+      },
+      {
+        "value": "28",
+        "label": "tools the assistant can call"
+      }
+    ],
+    "sections": [
+      {
+        "heading": "Introduction",
+        "blocks": [
+          {
+            "p": "Many voice assistants send speech to a server. JARVIS-MAN keeps speech recognition, vision, reasoning and speech on the user's own machine. It uses the internet only for websites and searches [1]."
+          },
+          {
+            "p": "Running locally means a small model, and its mistakes matter more once it can close apps or shut down the PC. This study covers how code contains those mistakes, and how a hand became the mouse."
+          }
+        ]
+      },
+      {
+        "heading": "System",
+        "blocks": [
+          {
+            "flow": {
+              "caption": "One spoken request.",
+              "steps": [
+                {
+                  "label": "Hearing",
+                  "kind": "model",
+                  "note": "Silero detects speech and Whisper small.en writes it down."
+                },
+                {
+                  "label": "Thinking",
+                  "kind": "model",
+                  "note": "Qwen3-VL 4B reads the words, the memory and the camera image."
+                },
+                {
+                  "label": "Checking",
+                  "kind": "code",
+                  "note": "Code catches a claimed action that had no tool call, and asks again."
+                },
+                {
+                  "label": "Acting",
+                  "kind": "code",
+                  "note": "A tool runs. Risky ones wait for a yes."
+                },
+                {
+                  "label": "Speaking",
+                  "kind": "model",
+                  "note": "Kokoro reads the reply aloud on the CPU."
+                }
+              ]
+            }
+          },
+          {
+            "table": {
+              "caption": "What it costs on an RTX 4050 laptop GPU with 6 GB, from the project README.",
+              "head": [
+                "Measure",
+                "Result"
+              ],
+              "rows": [
+                [
+                  "Graphics memory for the language model",
+                  "about 3.5 GB"
+                ],
+                [
+                  "Graphics memory for Whisper",
+                  "about 0.35 GB"
+                ],
+                [
+                  "Speech to text",
+                  "about 0.2 s"
+                ],
+                [
+                  "First words of a reply, with a camera image",
+                  "about 1.7 s"
+                ]
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "heading": "Method",
+        "blocks": [
+          {
+            "h": "A yes that the model cannot fake"
+          },
+          {
+            "p": "Shutting down, restarting and signing out are parked instead of run. The action goes ahead only if the user's very next words say yes, and code checks those words. The model cannot approve its own request, and the offer expires after 60 seconds [2]."
+          },
+          {
+            "h": "Memory that learns in the quiet"
+          },
+          {
+            "p": "After 12 seconds of silence, JARVIS-MAN rereads the conversation and stores lasting facts in SQLite. Learning stops the moment the user speaks. The three most relevant facts are recalled by meaning, and the user can ask it to forget."
+          },
+          {
+            "h": "Seeing a hand as 50 numbers"
+          },
+          {
+            "p": "MediaPipe finds 21 points on the hand, which become 50 features. The network sees them at three moments across 0.14 seconds, because a tap is a movement and not a pose [3]."
+          },
+          {
+            "h": "A network written from scratch"
+          },
+          {
+            "p": "Two hidden layers of 128 and 64 units separate six hand states. Training runs in plain NumPy on the CPU, and one prediction takes less than a millisecond [4]."
+          }
+        ]
+      },
+      {
+        "heading": "Results",
+        "blocks": [
+          {
+            "p": "Each of three recordings was left out of training once and used only for testing."
+          },
+          {
+            "bars": {
+              "caption": "Gestures and clicks on recordings left out of training. Higher is better.",
+              "series": [
+                "Hand-written rules",
+                "Trained network"
+              ],
+              "rows": [
+                {
+                  "label": "Gestures recognised",
+                  "values": [
+                    59.2,
+                    87.4
+                  ],
+                  "shown": [
+                    "59.2%",
+                    "87.4%"
+                  ]
+                },
+                {
+                  "label": "Left clicks caught",
+                  "values": [
+                    13,
+                    82
+                  ],
+                  "shown": [
+                    "12 of 90",
+                    "74 of 90"
+                  ]
+                },
+                {
+                  "label": "Right clicks caught",
+                  "values": [
+                    11,
+                    64
+                  ],
+                  "shown": [
+                    "6 of 56",
+                    "36 of 56"
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "p": "Clicks that nobody made fell from 39 to 12 over 7.2 minutes. To reach other hands, I added 15,717 hands of 7,977 people from the public HaGRIDv2 dataset [5], then tested on 3,356 hands of people in no training data."
+          },
+          {
+            "table": {
+              "caption": "Posed photos of 1,263 people the network had never seen.",
+              "head": [
+                "Measure",
+                "My recordings only",
+                "With HaGRIDv2"
+              ],
+              "rows": [
+                [
+                  "Gestures recognised, average of five",
+                  "89.0%",
+                  "98.9%"
+                ],
+                [
+                  "Other hand shapes taken for a click",
+                  "1.9%",
+                  "0.2%"
+                ]
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "heading": "Limits",
+        "blocks": [
+          {
+            "p": "All three click recordings are of one person. The wider test uses posed photos, so it cannot say how well strangers will tap. I also tuned the rules and the training while looking at these recordings, so only new ones would be a fully independent test."
+          }
+        ]
+      }
+    ],
+    "references": [
+      {
+        "label": "Project README",
+        "url": "https://github.com/THENABILMAN/JARVIS-MAN#readme"
+      },
+      {
+        "label": "Confirmation layer, safety.py",
+        "url": "https://github.com/THENABILMAN/JARVIS-MAN/blob/main/src/jarvis/tools/safety.py"
+      },
+      {
+        "label": "Features and network, model.py",
+        "url": "https://github.com/THENABILMAN/JARVIS-MAN/blob/main/src/jarvis/hands/model.py"
+      },
+      {
+        "label": "Training, train.py",
+        "url": "https://github.com/THENABILMAN/JARVIS-MAN/blob/main/src/jarvis/hands/train.py"
+      },
+      {
+        "label": "Nuzhdin et al., HaGRIDv2, 2024",
+        "url": "https://arxiv.org/abs/2412.01508"
+      }
+    ]
+  },
+  {
+    "slug": "texttosql",
+    "project": "texttosql",
+    "object": "usb",
+    "title": "A database lab on a pendrive: writing and checking SQL on a 4 GB PC",
+    "finding": "I trained my own model on a laptop GPU. It tied with the original, 66 to 66, so I shipped the original.",
+    "abstract": "TEXTtoSQL puts a 1.5-billion-parameter model, a real MariaDB server and a testing loop in one folder of about 1 GB, so it runs from a pendrive on a PC with 4 GB of memory and no GPU, internet or installation. Each query is executed on a private copy of the database before the student sees it, and errors go back to the model for another attempt. On 80 graded questions the system answers 66 correctly. I then fine-tuned the model on 8,319 checked examples. Validation loss fell from 0.578 to 0.123, the score did not move, and the original model stayed in the app.",
+    "facts": [
+      {
+        "value": "66 of 80",
+        "label": "graded questions answered correctly"
+      },
+      {
+        "value": "986 MB",
+        "label": "model size, down from 3.1 GB"
+      },
+      {
+        "value": "4 GB",
+        "label": "memory of the PC it was tested on"
+      }
+    ],
+    "sections": [
+      {
+        "heading": "Introduction",
+        "blocks": [
+          {
+            "p": "Tools that turn English into SQL usually need an account, a connection or a strong machine. A chatbot has a second problem. It hands over SQL that it has never run, and a beginner cannot tell a working query from a convincing one."
+          },
+          {
+            "p": "TEXTtoSQL asks whether a small model can be useful on the weakest PC in the room, if the software around it checks every answer [1]."
+          },
+          {
+            "image": {
+              "src": "/work/texttosql-ask.png",
+              "alt": "The TEXTtoSQL app showing a question in English, the LEFT JOIN query it wrote and ten result rows from MariaDB",
+              "width": 1457,
+              "height": 941,
+              "caption": "A question in English, the SQL the model wrote, and the rows it returned."
+            }
+          }
+        ]
+      },
+      {
+        "heading": "System",
+        "blocks": [
+          {
+            "flow": {
+              "caption": "How a question becomes an answer.",
+              "steps": [
+                {
+                  "label": "Sandbox",
+                  "kind": "code",
+                  "note": "A portable MariaDB opens a private copy, reached through a named pipe."
+                },
+                {
+                  "label": "Context",
+                  "kind": "code",
+                  "note": "The schema and the most similar lab examples are selected."
+                },
+                {
+                  "label": "Generation",
+                  "kind": "model",
+                  "note": "Qwen2.5-Coder 1.5B writes the SQL on the CPU."
+                },
+                {
+                  "label": "Execution",
+                  "kind": "code",
+                  "note": "The query runs, then rule checks read the result."
+                },
+                {
+                  "label": "Repair",
+                  "kind": "code",
+                  "note": "Errors go back to the model, up to three tries in total."
+                }
+              ]
+            }
+          },
+          {
+            "p": "The app is one Windows program of about 175 KB, written in C# 5. The model and the database sit beside it in the same folder [2]."
+          }
+        ]
+      },
+      {
+        "heading": "Method",
+        "blocks": [
+          {
+            "h": "Fitting in 4 GB"
+          },
+          {
+            "table": {
+              "caption": "Approximate memory used by each part.",
+              "head": [
+                "Part",
+                "What made it small",
+                "Memory"
+              ],
+              "rows": [
+                [
+                  "Model",
+                  "4-bit quantization",
+                  "1.2 GB"
+                ],
+                [
+                  "Database",
+                  "24 MB buffer pool",
+                  "60 MB"
+                ],
+                [
+                  "App",
+                  "A native Windows program",
+                  "60 MB"
+                ]
+              ]
+            }
+          },
+          {
+            "h": "Examples before questions"
+          },
+          {
+            "p": "A small model does better when it sees a similar problem first. The app searches 81 lab examples and 16 harder ones, and puts the closest matches in the prompt."
+          },
+          {
+            "h": "A second opinion from the data"
+          },
+          {
+            "p": "Drafts are run and compared by the rows they return. Two queries that look different but return the same result agree, and that is worth more than how sure the model sounds."
+          },
+          {
+            "h": "Designing a database from a scenario"
+          },
+          {
+            "p": "The app also works in the other direction. Given a written scenario, it proposes the tables and relationships and builds them in the sandbox."
+          },
+          {
+            "image": {
+              "src": "/work/texttosql-design.png",
+              "alt": "The TEXTtoSQL app showing tables and relationships designed from a written scenario",
+              "width": 1457,
+              "height": 941,
+              "caption": "Tables and relationships designed from a written scenario."
+            }
+          }
+        ]
+      },
+      {
+        "heading": "Experiment",
+        "blocks": [
+          {
+            "p": "I set one rule before training. The new model replaces the original only if the score improves. Training used LoRA on a 6 GB RTX 4050 laptop GPU, with 18.5 million trainable weights and 507 steps, in about an hour. Every training answer was executed before it was accepted [3]."
+          },
+          {
+            "bars": {
+              "caption": "Correct answers by database. The total is 66 of 80 for both models [4].",
+              "series": [
+                "Original",
+                "Fine-tuned"
+              ],
+              "rows": [
+                {
+                  "label": "lab6",
+                  "values": [
+                    93,
+                    93
+                  ],
+                  "shown": [
+                    "13 of 14",
+                    "13 of 14"
+                  ]
+                },
+                {
+                  "label": "company",
+                  "values": [
+                    69,
+                    75
+                  ],
+                  "shown": [
+                    "11 of 16",
+                    "12 of 16"
+                  ]
+                },
+                {
+                  "label": "hospital",
+                  "values": [
+                    100,
+                    89
+                  ],
+                  "shown": [
+                    "18 of 18",
+                    "16 of 18"
+                  ]
+                },
+                {
+                  "label": "library",
+                  "values": [
+                    83,
+                    92
+                  ],
+                  "shown": [
+                    "10 of 12",
+                    "11 of 12"
+                  ]
+                },
+                {
+                  "label": "restaurant, all new",
+                  "values": [
+                    70,
+                    70
+                  ],
+                  "shown": [
+                    "14 of 20",
+                    "14 of 20"
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "p": "The trained model gained nine questions and lost nine others. It was also faster, at 4.9 seconds a question against 6.6 on an i7-13700HX. Speed was not the rule, so it did not ship. The gain came from the code around the model, which had already moved the first benchmark from 48 to 52 of 60."
+          }
+        ]
+      },
+      {
+        "heading": "What failed",
+        "blocks": [
+          {
+            "list": [
+              "The converted fine-tuned model was broken. Conversion had set rope_theta to 0 instead of 1,000,000. Correcting that one value fixed it, with no retraining.",
+              "An invisible backspace character had replaced \\b in a regular expression, so the pattern never matched."
+            ]
+          }
+        ]
+      },
+      {
+        "heading": "Limits",
+        "blocks": [
+          {
+            "p": "SQL that runs can still be wrong. 79 of the 80 answers ran without an error, and 66 were correct. Complex joins are the weakest area. The 14 of 20 on the new restaurant database is the fairest estimate of real accuracy."
+          }
+        ]
+      }
+    ],
+    "references": [
+      {
+        "label": "Project README",
+        "url": "https://github.com/THENABILMAN/TEXTtoSQL#readme"
+      },
+      {
+        "label": "Application source, TextToSQL.cs",
+        "url": "https://github.com/THENABILMAN/TEXTtoSQL/blob/main/src/TextToSQL.cs"
+      },
+      {
+        "label": "Training script, finetune.py",
+        "url": "https://github.com/THENABILMAN/TEXTtoSQL/blob/main/train/finetune.py"
+      },
+      {
+        "label": "Benchmark questions and reference answers",
+        "url": "https://github.com/THENABILMAN/TEXTtoSQL/tree/main/eval"
+      }
+    ]
+  }
+]

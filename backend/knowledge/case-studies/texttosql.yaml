@@ -1,0 +1,109 @@
+slug: texttosql
+project: texttosql
+object: usb
+title: 'A database lab on a pendrive: writing and checking SQL on a 4 GB PC'
+finding: I trained my own model on a laptop GPU. It tied with the original, 66 to 66, so I shipped the original.
+abstract: >-
+  TEXTtoSQL puts a 1.5-billion-parameter model, a real MariaDB server and a testing loop in one folder of about 1 GB, so
+  it runs from a pendrive on a PC with 4 GB of memory and no GPU, internet or installation. Each query is executed on a
+  private copy of the database before the student sees it, and errors go back to the model for another attempt. On 80
+  graded questions the system answers 66 correctly. I then fine-tuned the model on 8,319 checked examples. Validation
+  loss fell from 0.578 to 0.123, the score did not move, and the original model stayed in the app.
+facts:
+  - {value: 66 of 80, label: graded questions answered correctly}
+  - {value: 986 MB, label: 'model size, down from 3.1 GB'}
+  - {value: 4 GB, label: memory of the PC it was tested on}
+sections:
+  - heading: Introduction
+    blocks:
+      - p: >-
+          Tools that turn English into SQL usually need an account, a connection or a strong machine. A chatbot has a
+          second problem. It hands over SQL that it has never run, and a beginner cannot tell a working query from a
+          convincing one.
+      - p: >-
+          TEXTtoSQL asks whether a small model can be useful on the weakest PC in the room, if the software around it
+          checks every answer [1].
+      - image:
+          src: /work/texttosql-ask.png
+          alt: The TEXTtoSQL app showing a question in English, the LEFT JOIN query it wrote and ten result rows from MariaDB
+          width: 1457
+          height: 941
+          caption: A question in English, the SQL the model wrote, and the rows it returned.
+  - heading: System
+    blocks:
+      - flow:
+          caption: How a question becomes an answer.
+          steps:
+            - {label: Sandbox, kind: code, note: 'A portable MariaDB opens a private copy, reached through a named pipe.'}
+            - {label: Context, kind: code, note: 'The schema and the most similar lab examples are selected.'}
+            - {label: Generation, kind: model, note: 'Qwen2.5-Coder 1.5B writes the SQL on the CPU.'}
+            - {label: Execution, kind: code, note: 'The query runs, then rule checks read the result.'}
+            - {label: Repair, kind: code, note: 'Errors go back to the model, up to three tries in total.'}
+      - p: >-
+          The app is one Windows program of about 175 KB, written in C# 5. The model and the database sit beside it in the
+          same folder [2].
+  - heading: Method
+    blocks:
+      - h: Fitting in 4 GB
+      - table:
+          caption: Approximate memory used by each part.
+          head: [Part, What made it small, Memory]
+          rows:
+            - [Model, 4-bit quantization, 1.2 GB]
+            - [Database, 24 MB buffer pool, 60 MB]
+            - [App, A native Windows program, 60 MB]
+      - h: Examples before questions
+      - p: >-
+          A small model does better when it sees a similar problem first. The app searches 81 lab examples and 16 harder
+          ones, and puts the closest matches in the prompt.
+      - h: A second opinion from the data
+      - p: >-
+          Drafts are run and compared by the rows they return. Two queries that look different but return the same result
+          agree, and that is worth more than how sure the model sounds.
+      - h: Designing a database from a scenario
+      - p: >-
+          The app also works in the other direction. Given a written scenario, it proposes the tables and relationships and
+          builds them in the sandbox.
+      - image:
+          src: /work/texttosql-design.png
+          alt: The TEXTtoSQL app showing tables and relationships designed from a written scenario
+          width: 1457
+          height: 941
+          caption: Tables and relationships designed from a written scenario.
+  - heading: Experiment
+    blocks:
+      - p: >-
+          I set one rule before training. The new model replaces the original only if the score improves. Training used LoRA
+          on a 6 GB RTX 4050 laptop GPU, with 18.5 million trainable weights and 507 steps, in about an hour. Every
+          training answer was executed before it was accepted [3].
+      - bars:
+          caption: Correct answers by database. The total is 66 of 80 for both models [4].
+          series: [Original, Fine-tuned]
+          rows:
+            - {label: lab6, values: [93, 93], shown: ['13 of 14', '13 of 14']}
+            - {label: company, values: [69, 75], shown: ['11 of 16', '12 of 16']}
+            - {label: hospital, values: [100, 89], shown: ['18 of 18', '16 of 18']}
+            - {label: library, values: [83, 92], shown: ['10 of 12', '11 of 12']}
+            - {label: 'restaurant, all new', values: [70, 70], shown: ['14 of 20', '14 of 20']}
+      - p: >-
+          The trained model gained nine questions and lost nine others. It was also faster, at 4.9 seconds a question
+          against 6.6 on an i7-13700HX. Speed was not the rule, so it did not ship. The gain came from the code around the
+          model, which had already moved the first benchmark from 48 to 52 of 60.
+  - heading: What failed
+    blocks:
+      - list:
+          - >-
+            The converted fine-tuned model was broken. Conversion had set rope_theta to 0 instead of 1,000,000. Correcting
+            that one value fixed it, with no retraining.
+          - >-
+            An invisible backspace character had replaced \b in a regular expression, so the pattern never matched.
+  - heading: Limits
+    blocks:
+      - p: >-
+          SQL that runs can still be wrong. 79 of the 80 answers ran without an error, and 66 were correct. Complex joins
+          are the weakest area. The 14 of 20 on the new restaurant database is the fairest estimate of real accuracy.
+references:
+  - {label: Project README, url: 'https://github.com/THENABILMAN/TEXTtoSQL#readme'}
+  - {label: 'Application source, TextToSQL.cs', url: 'https://github.com/THENABILMAN/TEXTtoSQL/blob/main/src/TextToSQL.cs'}
+  - {label: 'Training script, finetune.py', url: 'https://github.com/THENABILMAN/TEXTtoSQL/blob/main/train/finetune.py'}
+  - {label: Benchmark questions and reference answers, url: 'https://github.com/THENABILMAN/TEXTtoSQL/tree/main/eval'}

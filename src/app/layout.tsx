@@ -1,23 +1,23 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, JetBrains_Mono } from "next/font/google";
-import LenisProvider from "@/components/LenisProvider";
+import { Instrument_Sans, STIX_Two_Text, Zalando_Sans_Expanded } from "next/font/google";
+import Navbar from "@/components/Navbar";
 import "./globals.css";
 
-const inter = Inter({
+const display = Zalando_Sans_Expanded({
   subsets: ["latin"],
-  variable: "--font-inter",
+  variable: "--font-display",
   display: "swap",
+  // next/font has no metrics for this face; globals.css defines a widened Arial instead.
+  adjustFontFallback: false,
+  fallback: ["Display Fallback"],
 });
+const body = Instrument_Sans({ subsets: ["latin"], variable: "--font-body", display: "swap" });
+/** Only the case studies use it, so it is not preloaded everywhere. */
+const paper = STIX_Two_Text({ subsets: ["latin"], style: ["normal", "italic"], variable: "--font-paper", display: "swap", preload: false });
 
-const jetbrainsMono = JetBrains_Mono({
-  subsets: ["latin"],
-  variable: "--font-jetbrains",
-  display: "swap",
-});
-
-const title = "Mohammad Ali Nabil, AI engineer for RAG systems and Python backends";
+const title = "Mohammad Ali Nabil, AI engineer in Dhaka";
 const description =
-  "Portfolio of Mohammad Ali Nabil: RAG systems, FastAPI backends, LLM agents, and an AI agent that answers questions about the work.";
+  "Three systems written up as case studies: Chikitsync, TEXTtoSQL and JARVIS-MAN. Retrieval, local models, voice agents and Python backends.";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://thenabilman.vercel.app"),
@@ -52,8 +52,8 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#000000",
-  colorScheme: "dark",
+  themeColor: "#d5d9df",
+  colorScheme: "light",
 };
 
 export default function RootLayout({
@@ -62,15 +62,16 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${inter.variable} ${jetbrainsMono.variable}`}>
-      <body className="bg-black text-white antialiased min-h-screen font-sans">
+    <html lang="en" data-scroll-behavior="smooth" className={`${display.variable} ${body.variable} ${paper.variable}`}>
+      <body className="min-h-screen font-sans text-ink antialiased">
         <a
           href="#main-content"
-          className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-[60] focus:rounded-[3px] focus:bg-white focus:px-4 focus:py-2 focus:text-black"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-full focus:bg-ink focus:px-6 focus:py-3 focus:text-white"
         >
           Skip to content
         </a>
-        <LenisProvider>{children}</LenisProvider>
+        <Navbar />
+        {children}
       </body>
     </html>
   );
