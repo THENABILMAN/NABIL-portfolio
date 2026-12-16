@@ -15,7 +15,7 @@ from langchain_text_splitters import RecursiveCharacterTextSplitter
 from pypdf import PdfReader
 
 import config
-from embeddings import HuggingFaceEmbeddings
+from embeddings import Embeddings
 from knowledge_store import KnowledgeStore
 from vector_store import AtlasVectorStore
 
@@ -121,8 +121,8 @@ def run_ingestion():
     print(f"Target: {config.MONGODB_DB}.{config.MONGODB_COLLECTION}")
     print("==================================================")
 
-    if not config.MONGODB_URI or not (config.HF_TOKEN or config.EMBEDDING_URL):
-        raise RuntimeError("Set MONGODB_URI, and either HF_TOKEN or EMBEDDING_URL")
+    if not config.MONGODB_URI or not (config.OPENROUTER_API_KEY or config.EMBEDDING_URL):
+        raise RuntimeError("Set MONGODB_URI, and either OPENROUTER_API_KEY or EMBEDDING_URL")
 
     all_docs = (
         load_canonical_documents()
@@ -133,8 +133,8 @@ def run_ingestion():
         print("[ERROR] No documents loaded! Aborting ingestion.")
         return
 
-    print("[INFO] Generating embeddings via Hugging Face Inference...")
-    embeddings = HuggingFaceEmbeddings().embed_documents([doc["text"] for doc in all_docs])
+    print("[INFO] Generating embeddings...")
+    embeddings = Embeddings().embed_documents([doc["text"] for doc in all_docs])
 
     vectors = AtlasVectorStore()
     count = vectors.replace_all(all_docs, embeddings)

@@ -17,12 +17,12 @@ VLLM_MODEL = os.getenv("VLLM_MODEL") or "Qwen/Qwen3-4B-AWQ"
 # Fallback for when the GPU machine is unreachable.
 OPENROUTER_API_KEY = os.getenv("OPENROUTER_API_KEY", "")
 OPENROUTER_BASE_URL = os.getenv("OPENROUTER_BASE_URL", "https://openrouter.ai/api/v1")
-LLM_MODEL = os.getenv("LLM_MODEL", "cohere/north-mini-code:free")
+LLM_MODEL = os.getenv("LLM_MODEL", "nvidia/nemotron-3.5-super-vl:free")
 FALLBACK_LLM_MODELS = [
     m.strip()
     for m in os.getenv(
         "FALLBACK_LLM_MODELS",
-        "liquid/lfm-2.5-2.6b:free,google/gemma-4-31b-it:free",
+        "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free,nvidia/nemotron-3.5-lightning:free,google/gemma-4-31b-it:free",
     ).split(",")
     if m.strip()
 ]
@@ -32,10 +32,9 @@ MONGODB_DB = os.getenv("MONGODB_DB", "portfolio")
 MONGODB_COLLECTION = os.getenv("MONGODB_COLLECTION", "knowledge_chunks")
 MONGODB_VECTOR_INDEX = os.getenv("MONGODB_VECTOR_INDEX", "knowledge_vector")
 
-HF_TOKEN = os.getenv("HF_TOKEN", "")
-# Local dev: a text-embeddings-inference server for the same model, which needs no token.
+# Embeddings use OPENROUTER_API_KEY unless this points at a local
+# text-embeddings-inference server running the same model.
 EMBEDDING_URL = os.getenv("EMBEDDING_URL", "").strip()
-HF_INFERENCE_URL = "https://router.huggingface.co/hf-inference"
 # Fixed here rather than in the environment: the model, its dimensions, the
 # stored vectors, and MIN_DENSE_SCORE only make sense together.
 EMBEDDING_MODEL = "sentence-transformers/all-mpnet-base-v2"

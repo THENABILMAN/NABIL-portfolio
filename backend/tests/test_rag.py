@@ -18,7 +18,7 @@ import config
 
 # Never touch live services, whatever .env contains.
 config.MONGODB_URI = ""
-config.HF_TOKEN = ""
+config.EMBEDDING_URL = ""
 config.VLLM_BASE_URL = ""
 config.OPENROUTER_API_KEY = ""
 
@@ -442,12 +442,27 @@ def test_vllm_is_tried_before_openrouter():
     assert "chat_template_kwargs" in calls[0][2] and "chat_template_kwargs" not in calls[1][2]
 
 
+def test_openrouter_embeddings_keep_input_order_and_reject_errors():
+    from embeddings import Embeddings
+
+    size = config.EMBEDDING_DIMENSIONS
+    embedder = Embeddings()
+    rows = [{"index": 1, "embedding": [1.0] * size}, {"index": 0, "embedding": [0.0] * size}]
+    assert [v[0] for v in embedder._parse({"data": rows})] == [0.0, 1.0]
+    try:
+        embedder._parse({"error": {"message": "no credits"}})
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("an error body must not pass as embeddings")
+
+
 def test_backend_runs_from_its_own_directory():
     """Regression: Vercel deploys only backend/, so nothing may reach above it."""
     with tempfile.TemporaryDirectory() as tmp:
         bundle = Path(tmp) / "task"
         shutil.copytree(BACKEND, bundle, ignore=shutil.ignore_patterns("__pycache__", "tests"))
-        env = {**os.environ, "MONGODB_URI": "", "HF_TOKEN": "", "VLLM_BASE_URL": "", "OPENROUTER_API_KEY": "", "PYTHONPATH": ""}
+        env = {**os.environ, "MONGODB_URI": "", "VLLM_BASE_URL": "", "OPENROUTER_API_KEY": "", "PYTHONPATH": ""}
         code = "import main; print(len(main.get_store().projects))"
         done = subprocess.run(
             [sys.executable, "-c", code], cwd=bundle, env=env, capture_output=True, text=True, timeout=60

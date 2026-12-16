@@ -38,7 +38,7 @@ This is a retrieval-grounded service, not a multi-agent system. LangGraph appear
 | :--- | :--- |
 | Frontend | Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS, WebGL2 for the chrome |
 | Backend | FastAPI, Python 3.11+ |
-| Retrieval | MongoDB Atlas Vector Search with Hugging Face `all-mpnet-base-v2` embeddings, plus lexical search over the YAML |
+| Retrieval | MongoDB Atlas Vector Search with `all-mpnet-base-v2` embeddings from OpenRouter, plus lexical search over the YAML |
 | Generation | Open Hugging Face model on vLLM, with OpenRouter fallbacks |
 | Hosting | Vercel Services |
 
@@ -81,7 +81,7 @@ npm run dev
 
 Open <http://localhost:3000>. On Windows, `.\run_web.ps1` or `run_web.bat` starts both.
 
-All keys are optional. Without both `MONGODB_URI` and `HF_TOKEN`, retrieval is lexical only. Without `VLLM_BASE_URL` or `OPENROUTER_API_KEY`, the twin quotes the best evidence instead of generating an answer.
+All keys are optional. Without both `MONGODB_URI` and `OPENROUTER_API_KEY`, retrieval is lexical only. Without `VLLM_BASE_URL` or `OPENROUTER_API_KEY`, the twin quotes the best evidence instead of generating an answer.
 
 ## Updating the knowledge base
 
@@ -107,7 +107,7 @@ npm run build
 
 Vercel deploys `backend/` on its own, so anything the API reads at runtime has to stay inside that directory.
 
-Set `VLLM_BASE_URL`, `VLLM_API_KEY`, `VLLM_MODEL`, `MONGODB_URI`, `HF_TOKEN`, and optionally `OPENROUTER_API_KEY` in the Vercel project. vLLM runs on a separate GPU machine: see [infra/vllm](infra/vllm/README.md). See [`.env.example`](.env.example) for the optional settings.
+Set `MONGODB_URI` and `OPENROUTER_API_KEY` in the Vercel project, and optionally `VLLM_BASE_URL`, `VLLM_API_KEY` and `VLLM_MODEL`. vLLM runs on a separate GPU machine: see [infra/vllm](infra/vllm/README.md). See [`.env.example`](.env.example) for the optional settings.
 
 ## More documentation
 

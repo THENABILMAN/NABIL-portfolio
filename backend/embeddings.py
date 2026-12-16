@@ -1,7 +1,7 @@
-"""Hugging Face embeddings (hosted, or a local server via EMBEDDING_URL), used for both indexing and search."""
+"""Embeddings from OpenRouter, or a local server via EMBEDDING_URL, used for both indexing and search."""
 
 import time
-from typing import List, Optional
+from typing import Any, List
 
 import httpx
 
@@ -12,20 +12,33 @@ TIMEOUT_SECONDS = 8.0
 RETRYABLE = {429, 500, 502, 503, 504}
 
 
-class HuggingFaceEmbeddings:
-    def __init__(self, token: Optional[str] = None, model: Optional[str] = None):
-        self.model = model or config.EMBEDDING_MODEL
-        self.token = token or config.HF_TOKEN
-        self.url = config.EMBEDDING_URL or f"{config.HF_INFERENCE_URL}/models/{self.model}/pipeline/feature-extraction"
+class Embeddings:
+    def __init__(self) -> None:
+        self.model = config.EMBEDDING_MODEL
+        self.local = bool(config.EMBEDDING_URL)
+        self.url = config.EMBEDDING_URL or f"{config.OPENROUTER_BASE_URL}/embeddings"
+
+    def _parse(self, body: Any) -> List[List[float]]:
+        if self.local:
+            return body
+        # OpenRouter reports some failures in a 200 response, and rows carry their own index.
+        if "data" not in body:
+            raise ValueError("OpenRouter returned no embeddings")
+        return [row["embedding"] for row in sorted(body["data"], key=lambda row: row["index"])]
 
     def _embed(self, inputs: List[str], attempts: int) -> List[List[float]]:
+        if self.local:
+            headers, payload = {}, {"inputs": inputs, "truncate": True}
+        else:
+            headers = {"Authorization": f"Bearer {config.OPENROUTER_API_KEY}"}
+            payload = {"model": self.model, "input": inputs}
         for attempt in range(attempts):
             last = attempt == attempts - 1
             try:
                 res = httpx.post(
                     self.url,
-                    headers={"Authorization": f"Bearer {self.token}"} if self.token else {},
-                    json={"inputs": inputs, "truncate": True},
+                    headers=headers,
+                    json=payload,
                     timeout=TIMEOUT_SECONDS,
                 )
             except httpx.TransportError:
@@ -34,7 +47,7 @@ class HuggingFaceEmbeddings:
             else:
                 if last or res.status_code not in RETRYABLE:
                     res.raise_for_status()
-                    vectors = res.json()
+                    vectors = self._parse(res.json())
                     if len(vectors) != len(inputs) or any(len(v) != config.EMBEDDING_DIMENSIONS for v in vectors):
                         raise ValueError(f"{self.model} did not return {config.EMBEDDING_DIMENSIONS}-dimension vectors")
                     return vectors

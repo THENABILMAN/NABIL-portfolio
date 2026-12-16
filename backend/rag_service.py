@@ -61,7 +61,8 @@ def llm_targets() -> List[LLMTarget]:
             "X-Title": "Nabil Technical Digital Twin",
         }
         for model in [config.LLM_MODEL, *config.FALLBACK_LLM_MODELS]:
-            targets.append(LLMTarget(model, config.OPENROUTER_BASE_URL, headers, {}))
+            # Same reason as above: thinking can use up every token before the answer.
+            targets.append(LLMTarget(model, config.OPENROUTER_BASE_URL, headers, {"reasoning": {"enabled": False}}))
     return targets
 
 
@@ -166,15 +167,15 @@ class RAGService:
         self._embedder = None
 
     def _vector_ready(self) -> bool:
-        if not (config.MONGODB_URI and (config.HF_TOKEN or config.EMBEDDING_URL)):
+        if not (config.MONGODB_URI and (config.OPENROUTER_API_KEY or config.EMBEDDING_URL)):
             return False
         if self._vectors is not None:
             return True
         try:
-            from embeddings import HuggingFaceEmbeddings
+            from embeddings import Embeddings
             from vector_store import AtlasVectorStore
 
-            self._embedder = HuggingFaceEmbeddings()
+            self._embedder = Embeddings()
             self._vectors = AtlasVectorStore()
             return True
         except Exception as e:
