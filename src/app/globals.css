@@ -125,6 +125,66 @@ body::before {
   }
 }
 
+/* The hero scene. Its foot dissolves into the silver page like a mountain standing in mist. */
+.night-fade {
+  --foot: 8rem;
+  mask-image: linear-gradient(
+    to top,
+    transparent,
+    rgb(0 0 0 / 0.07) calc(var(--foot) * 0.18),
+    rgb(0 0 0 / 0.3) calc(var(--foot) * 0.4),
+    rgb(0 0 0 / 0.72) calc(var(--foot) * 0.68),
+    rgb(0 0 0 / 0.94) calc(var(--foot) * 0.88),
+    #000 var(--foot)
+  );
+}
+
+@media (min-width: 1024px) {
+  .night-fade {
+    --foot: 12rem;
+  }
+}
+
+.star {
+  translate: -50% -50%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .star {
+    animation:
+      star-in 1100ms cubic-bezier(0.23, 1, 0.32, 1) both,
+      star-glow 7s ease-in-out 1100ms infinite;
+  }
+
+  .drift-sky,
+  .drift-ground {
+    transition: transform 900ms cubic-bezier(0.23, 1, 0.32, 1);
+  }
+
+  .drift-sky {
+    transform: translate(calc(var(--drift-x, 0) * -22px), calc(var(--drift-y, 0) * -14px));
+  }
+
+  /* Sideways only, and by less, so the telescope keeps its aim and no edge shows. */
+  .drift-ground {
+    transform: translateX(calc(var(--drift-x, 0) * 10px)) scale(1.01);
+  }
+}
+
+@keyframes star-in {
+  from {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+}
+
+@keyframes star-glow {
+  50% {
+    opacity: 0.82;
+    transform: scale(0.94);
+  }
+}
+
 /* Project names slide into place under their chrome as they scroll on screen.
    Where scroll timelines are unsupported they are simply in place. */
 @supports (animation-timeline: view()) {

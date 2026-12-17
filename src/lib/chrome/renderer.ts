@@ -20,7 +20,6 @@ export class ChromeRenderer {
   readonly canvas: HTMLCanvasElement;
   private gl: WebGL2RenderingContext;
   private programs = new Map<ChromeObject, Promise<Program>>();
-  private glyph?: Promise<void>;
   lost = false;
 
   constructor(preserveDrawingBuffer = false) {
@@ -47,7 +46,6 @@ export class ChromeRenderer {
 
   private async compile(object: ChromeObject): Promise<Program> {
     const gl = this.gl;
-    if (object === "glyph") await (this.glyph ??= this.loadGlyph());
     const parallel = gl.getExtension("KHR_parallel_shader_compile");
     const handle = gl.createProgram()!;
     for (const [type, source] of [[gl.VERTEX_SHADER, VERTEX], [gl.FRAGMENT_SHADER, fragment(object)]] as const) {
@@ -66,23 +64,9 @@ export class ChromeRenderer {
       throw new Error(`Chrome shader failed: ${log || gl.getProgramInfoLog(handle)}`);
     }
     const uniforms = Object.fromEntries(
-      ["R", "J", "Rot", "S", "V", "T", "Amp", "Rip"].map((name) => [name, gl.getUniformLocation(handle, name)])
+      ["R", "J", "Rot", "V", "T", "Amp", "Rip"].map((name) => [name, gl.getUniformLocation(handle, name)])
     );
     return { handle, uniforms };
-  }
-
-  /** The letter ন as a 160 x 160 half-float distance field, written by scripts/render-chrome.mjs. */
-  private async loadGlyph(): Promise<void> {
-    const response = await fetch("/chrome/glyph.bin");
-    if (!response.ok) throw new Error("The glyph is missing");
-    const data = new Uint16Array(await response.arrayBuffer());
-    const size = Math.sqrt(data.length);
-    const gl = this.gl;
-    gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
-    gl.pixelStorei(gl.UNPACK_ALIGNMENT, 2);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.R16F, size, size, 0, gl.RED, gl.HALF_FLOAT, data);
-    for (const key of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, key, gl.LINEAR);
-    for (const key of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, key, gl.CLAMP_TO_EDGE);
   }
 
   /** Draws into the lower-left corner of the shared canvas. Copy it out in the same task. */

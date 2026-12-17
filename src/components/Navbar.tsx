@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { Menu, X } from "lucide-react";
 
 const LINKS = [
@@ -15,9 +16,16 @@ const LINKS = [
 export default function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
+  const [pastHero, setPastHero] = useState(false);
+  // The home page opens at night; the bar turns silver with the page below.
+  const night = usePathname() === "/" && !pastHero && !open;
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 24);
+    const onScroll = () => {
+      setScrolled(window.scrollY > 24);
+      const hero = document.getElementById("top");
+      setPastHero(hero ? hero.getBoundingClientRect().bottom < 260 : false);
+    };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
@@ -41,7 +49,7 @@ export default function Navbar() {
   return (
     <header
       className={`no-print fixed inset-x-0 top-0 z-50 transition-colors duration-200 ${
-        open || scrolled ? "bg-silver" : ""
+        night ? `on-dark text-white ${scrolled ? "bg-night" : ""}` : open || scrolled ? "bg-silver" : ""
       }`}
     >
       <div className="wrap flex h-16 items-center justify-between lg:h-[72px]">
@@ -53,7 +61,9 @@ export default function Navbar() {
             <Link
               key={link.href}
               href={link.href}
-              className="rounded-full px-4 py-2.5 text-[16px] font-medium transition-colors duration-150 last:-mr-4 hover:bg-ink hover:text-white"
+              className={`rounded-full px-4 py-2.5 text-[16px] font-medium transition-colors duration-150 last:-mr-4 ${
+                night ? "hover:bg-white hover:text-ink" : "hover:bg-ink hover:text-white"
+              }`}
             >
               {link.name}
             </Link>

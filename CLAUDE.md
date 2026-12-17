@@ -64,7 +64,9 @@ If a change touches routing, add the question to `backend/tests/eval_questions.j
 
 ## Style
 
-Liquid chrome: a silver studio background, ink `#101114`, red `#e2002f` for fills and very large type, and `red-ink` `#a3001f` for red text on silver, where the bright red fails WCAG AA. Zalando Sans Expanded for display, Instrument Sans for body, STIX Two Text for case study prose only. No eyebrow labels above headings, no card grids, no monospace as decoration.
+The home page opens on a half-built observatory at midnight (`night` `#05070d`), then sinks into the silver of the rest. The star is the dot of the "i" in Nabil and the telescope points at it, so the name, `src/lib/observatory.ts` and the pictures in `public/observatory/` must agree. After changing the numbers or `scripts/observatory.glsl`, run `scripts/render-observatory.mjs`.
+
+Liquid chrome below that: a silver studio background, ink `#101114`, red `#e2002f` for fills and very large type, and `red-ink` `#a3001f` for red text on silver, where the bright red fails WCAG AA. Zalando Sans Expanded for display, Instrument Sans for body, STIX Two Text for case study prose only. No eyebrow labels above headings, no card grids, no monospace as decoration.
 
 The chrome objects are one raymarching shader in `src/lib/chrome/shader.ts`. Everyone gets the posters in `public/chrome/`; `Chrome.tsx` goes live only with a mouse, a GPU and no reduced-motion setting, lowers its resolution when frames are slow, and stops drawing once it settles. After changing the shader, run `scripts/render-chrome.mjs`, or the live object will jump away from its poster.
 

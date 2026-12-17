@@ -4,7 +4,7 @@
 
 | Layer | Implementation |
 | :--- | :--- |
-| Frontend | Next.js 16 App Router, Tailwind, WebGL2 chrome in `src/lib/chrome/` |
+| Frontend | Next.js 16 App Router, Tailwind, WebGL2 chrome in `src/lib/chrome/`, pre-rendered hero scene in `public/observatory/` |
 | Chat UI | `src/components/agent/Agent.tsx` |
 | Proxy | `src/app/api/chat/route.ts` and `stream/route.ts` forward to FastAPI |
 | Digital twin | FastAPI (`backend/main.py`) |

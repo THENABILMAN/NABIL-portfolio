@@ -1,27 +1,72 @@
-import Chrome from "@/components/chrome/Chrome";
+import Drift from "@/components/Drift";
 import { personalInfo } from "@/lib/canonical";
+import { SHAPES, STAR } from "@/lib/observatory";
 
-/** The name fills the width; the chrome letter ন (the first letter of Nabil in Bangla) hangs over it. */
+const srcSet = (name: string, widths: number[]) => widths.map((w) => `/observatory/${name}-${w}.webp ${w}w`).join(", ");
+
+/**
+ * A half-built observatory at midnight. Its telescope points at a star, and the star is the dot of
+ * the "i" in Nabil. The layers are, back to front: sky, name, star, mountain, words.
+ * At the foot the mountain sinks into mist, which is the silver of the rest of the page.
+ */
 export default function Hero() {
+  const fallback = SHAPES[SHAPES.length - 1];
   return (
-    <section className="relative flex min-h-[max(100svh,36rem)] flex-col overflow-x-clip">
-      <h1
-        aria-label={personalInfo.name}
-        className="select-none whitespace-nowrap pl-[1.4vw] pt-[calc(4rem+1vw)] font-display text-[34.25vw] font-extrabold leading-[0.96] tracking-[-0.05em] text-red lg:pt-12"
-      >
-        <span aria-hidden="true">Nabil</span>
-      </h1>
-
-      <div className="absolute left-1/2 top-[9vw] w-[200vw] -translate-x-[59%] sm:top-[9vw] sm:w-[125vw] lg:left-auto lg:right-0 lg:top-0 lg:w-[min(100vw,166svh)] lg:translate-x-0 lg:pt-0">
-        <Chrome object="glyph" priority sizes="(min-width: 1024px) 100vw, (min-width: 640px) 125vw, 200vw" />
+    <Drift className="night on-dark relative isolate flex min-h-[calc(100svh+8rem)] flex-col overflow-x-clip pb-32 lg:min-h-[calc(max(100svh,48vw)+12rem)] lg:pb-48">
+      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-32 top-0 -z-20 overflow-hidden bg-night lg:bottom-48">
+        <picture>
+          <source media="(min-aspect-ratio: 17/20)" srcSet="/observatory/sky-wide.webp" />
+          <img src="/observatory/sky-tall.webp" alt="" className="drift-sky absolute -inset-4 h-[calc(100%+2rem)] w-[calc(100%+2rem)] max-w-none object-cover object-top" />
+        </picture>
       </div>
 
-      <div className="wrap relative mt-auto pb-10 pt-[98vw] sm:pt-[48vw] lg:pb-[min(6svh,3.5rem)] lg:pt-5">
-        <p className="max-w-[27rem] lg:max-w-[min(34rem,37vw)] text-[19px] font-medium leading-[1.4] text-ink sm:text-[21px]">
+      <h1
+        aria-label={personalInfo.name}
+        className="relative -z-10 select-none whitespace-nowrap pl-[1.4vw] pt-[calc(4rem+1vw)] font-display text-[34.25vw] font-extrabold leading-[0.96] tracking-[-0.05em] text-red lg:-mb-[3vw] lg:pt-12"
+      >
+        {/* A dotless i: the star is its dot. */}
+        <span aria-hidden="true">Nab{"\u0131"}l</span>
+      </h1>
+
+      <div aria-hidden="true" className="night-fade pointer-events-none absolute inset-0 -z-10 select-none overflow-hidden">
+        <div className="absolute inset-x-0 top-[calc(4rem+1vw)] lg:top-12">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/observatory/star.webp"
+            alt=""
+            className="star absolute w-[58vw] max-w-none lg:w-[36vw]"
+            style={{ left: `${STAR.x}vw`, top: `${STAR.y}vw` }}
+          />
+          <picture>
+            {SHAPES.slice(0, -1).map((shape) => (
+              <source
+                key={shape.name}
+                media={shape.media}
+                srcSet={srcSet(shape.name, shape.widths)}
+                sizes="100vw"
+                width={100}
+                height={shape.height}
+              />
+            ))}
+            <img
+              src={`/observatory/${fallback.name}-${fallback.widths[0]}.webp`}
+              alt=""
+              width={100}
+              height={fallback.height}
+              fetchPriority="high"
+              draggable={false}
+              className="drift-ground absolute left-0 top-0 h-auto w-[100vw] max-w-none"
+            />
+          </picture>
+        </div>
+      </div>
+
+      <div className="wrap relative mt-auto pb-8 pt-[66vw] text-white sm:pt-[30vw] lg:pb-[min(6svh,3.5rem)] lg:pt-5">
+        <p className="max-w-[27rem] text-[19px] font-medium leading-[1.4] sm:text-[21px] lg:max-w-[21rem] xl:max-w-[24rem]">
           AI engineer in Dhaka. I build retrieval systems, voice agents and the Python that runs them.
         </p>
         <div className="mt-6 flex flex-wrap gap-3">
-          <a href="#work" className="btn-dark">
+          <a href="#work" className="btn-red">
             See the work
           </a>
           <a href={`mailto:${personalInfo.email}`} className="btn-light">
@@ -29,6 +74,6 @@ export default function Hero() {
           </a>
         </div>
       </div>
-    </section>
+    </Drift>
   );
 }

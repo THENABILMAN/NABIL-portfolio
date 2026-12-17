@@ -11,6 +11,8 @@ const config: Config = {
         silver: "#d5d9df",
         "silver-2": "#c6cad2",
         line: "rgba(16, 17, 20, 0.16)",
+        // The hero's midnight, and the bar over it.
+        night: "#05070d",
         red: "#e2002f",
         // Red for text on silver, where the bright one is too light to read.
         "red-ink": "#a3001f",

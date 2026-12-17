@@ -5,11 +5,10 @@
  * object at rest matches its poster exactly.
  */
 
-export type ChromeObject = "glyph" | "cross" | "usb" | "wave" | "voice";
+export type ChromeObject = "cross" | "usb" | "wave" | "voice";
 
 /** Pixel size of the poster, and the framing: centre x, centre y, zoom (in units of the height). */
 export const SCENES: Record<ChromeObject, { width: number; height: number; view: [number, number, number] }> = {
-  glyph: { width: 1600, height: 1000, view: [0.13, -0.125, 1.16] },
   cross: { width: 1000, height: 1000, view: [0, 0.07, 1.06] },
   usb: { width: 1000, height: 1000, view: [0, 0.07, 1.06] },
   wave: { width: 1000, height: 1000, view: [0, 0.07, 1.02] },
@@ -21,29 +20,6 @@ void main(){vec2 p=vec2(gl_VertexID&1,gl_VertexID>>1)*4.-1.;gl_Position=vec4(p,0
 
 /** Only the requested object is compiled in, which keeps compile times short on Windows. */
 const FIELD: Record<ChromeObject, string> = {
-  glyph: `
-// Cubic sampling: mirrors show every crease of a plain bilinear lookup.
-float field(vec2 uv){
-  vec2 n=vec2(textureSize(S,0)),p=uv*n-.5,f=fract(p);p-=f;
-  vec2 f2=f*f,f3=f2*f,w0=(1.-f)*(1.-f)*(1.-f)/6.,w1=(4.-6.*f2+3.*f3)/6.,w3=f3/6.,w2=1.-w0-w1-w3;
-  vec2 a=w0+w1,b=w2+w3,t0=(p-.5+w1/a)/n,t1=(p+1.5+w3/b)/n;
-  return a.y*(a.x*texture(S,t0).r+b.x*texture(S,vec2(t1.x,t0.y)).r)+b.y*(a.x*texture(S,vec2(t0.x,t1.y)).r+b.x*texture(S,t1).r);
-}
-float body(vec3 p){
-  vec3 q=turn(p,-.42,.16);
-  vec2 u=q.xy/3.4+.5,c=clamp(u,.01,.99);
-  float d=field(vec2(c.x,1.-c.y))*3.4+length(u-c)*3.4;
-  d=-smin(-d,.26,.30);
-  d=ext(d,q.z,.40,.34)*.9;
-  vec3 o=vec3(Rot.x,-Rot.y,0)*.5;
-  float s=sin(T*.9)*Amp,c2=cos(T*.7)*Amp;
-  d=smin(d,length(p-vec3(1.78,-.74,.35)-o*.5-vec3(.1*s,.08*c2,0))-.30,.55);
-  d=smin(d,length(p-vec3(2.02,-.26,.3)-o-vec3(-.12*c2,.1*s,0))-.14,.35);
-  d=min(d,length(p-vec3(1.42,.06,.5)-o*1.4-vec3(.1*c2,-.1*s,0))-.085);
-  d=smin(d,length(p-vec3(-1.5,1.28,.2)-o*.8-vec3(.1*c2,.08*s,0))-.24,.5);
-  d=min(d,length(p-vec3(-2.05,1.5,.4)-o*1.3-vec3(-.1*s,.1*c2,0))-.13);
-  return min(d,length(p-vec3(.5,-1.72,.6)-o-vec3(.14*s,0,0))-.12);
-}`,
   cross: `
 float body(vec3 p){
   vec3 q=turn(p,.5,0.);q.xy*=r2(.5);
@@ -79,12 +55,12 @@ float body(vec3 p){
 }`,
 };
 
-const FLOOR: Record<ChromeObject, number> = { glyph: 0, cross: -1.5, usb: -1.5, wave: -1.5, voice: -1.75 };
+const FLOOR: Record<ChromeObject, number> = { cross: -1.5, usb: -1.5, wave: -1.5, voice: -1.75 };
 
 export function fragment(object: ChromeObject): string {
   return `#version 300 es
 precision highp float;
-uniform vec2 R,J,Rot;uniform sampler2D S;uniform vec3 V;uniform float T,Amp,Rip;out vec4 o;
+uniform vec2 R,J,Rot;uniform vec3 V;uniform float T,Amp,Rip;out vec4 o;
 float smin(float a,float b,float k){float h=max(k-abs(a-b),0.)/k;return min(a,b)-h*h*k*.25;}
 mat2 r2(float a){float c=cos(a),s=sin(a);return mat2(c,-s,s,c);}
 vec3 turn(vec3 p,float y,float x){p.xz*=r2(y+Rot.x);p.yz*=r2(x+Rot.y);return p;}
