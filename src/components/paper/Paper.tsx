@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import Chrome from "@/components/chrome/Chrome";
-import { Bars, Flow, Picture, Table } from "@/components/paper/Figures";
+import { Bars, Flow, Gallery, Picture, Table } from "@/components/paper/Figures";
 import { education, personalInfo } from "@/lib/canonical";
 import type { Block, CaseStudy } from "@/lib/caseStudies";
 
@@ -31,7 +31,11 @@ function labelBlocks(sections: CaseStudy["sections"]) {
     blocks: section.blocks.map((block) => ({
       block,
       label:
-        "table" in block ? `Table ${++tables}` : "flow" in block || "bars" in block || "image" in block ? `Figure ${++figures}` : "",
+        "table" in block
+          ? `Table ${++tables}`
+          : "flow" in block || "bars" in block || "image" in block || "gallery" in block
+            ? `Figure ${++figures}`
+            : "",
     })),
   }));
 }
@@ -57,6 +61,7 @@ function BlockView({ block, label }: { block: Block; label: string }) {
   if ("flow" in block) return <Flow flow={block.flow} label={label} />;
   if ("bars" in block) return <Bars bars={block.bars} label={label} />;
   if ("table" in block) return <Table table={block.table} label={label} />;
+  if ("gallery" in block) return <Gallery gallery={block.gallery} label={label} />;
   return <Picture image={block.image} label={label} />;
 }
 

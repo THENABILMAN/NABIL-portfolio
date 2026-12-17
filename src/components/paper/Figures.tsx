@@ -151,3 +151,34 @@ export function Picture({ image, label }: { image: Pick<"image">["image"]; label
     </figure>
   );
 }
+
+/** Many screenshots at once: each is cropped to its top and links to the full image. */
+export function Gallery({ gallery, label }: { gallery: Pick<"gallery">["gallery"]; label: string }) {
+  return (
+    <figure className="mb-12 mt-6 font-sans">
+      <ul className="grid grid-cols-1 gap-x-6 gap-y-8 sm:grid-cols-2">
+        {gallery.images.map((image) => (
+          <li key={image.src}>
+            <a href={image.src} target="_blank" rel="noopener noreferrer" className="group block">
+              <Image
+                src={image.src}
+                alt=""
+                width={image.width}
+                height={image.height}
+                sizes="(min-width: 640px) 450px, 92vw"
+                className={`aspect-[8/5] w-full border border-ink/15 bg-ink/5 object-top ${image.width < 600 ? "object-contain" : "object-cover"}`}
+              />
+              <span className="mt-2.5 block text-[16px] leading-[1.4] text-ink group-hover:text-red-ink group-hover:underline">
+                {image.caption}
+                <span className="sr-only">, full size screenshot, opens in a new tab</span>
+              </span>
+            </a>
+          </li>
+        ))}
+      </ul>
+      <figcaption className="mt-6">
+        <Caption label={label}>{gallery.caption}</Caption>
+      </figcaption>
+    </figure>
+  );
+}

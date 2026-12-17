@@ -203,6 +203,448 @@
             "p": "Chikitsync is a university project and has not been launched. No clinician has reviewed its phrases or its assessments, and the rules are the only emergency check, so the missed phrases above are a real gap. In the demo, the fees of 1,000 partner doctors are made up."
           }
         ]
+      },
+      {
+        "heading": "Screenshots",
+        "blocks": [
+          {
+            "p": "These are the screens of the web app. They were captured by its automated tests with made-up patients, doctors and orders. Select a screenshot to open it at full size."
+          },
+          {
+            "h": "Finding a doctor"
+          },
+          {
+            "gallery": {
+              "caption": "Screens a patient uses to get from a symptom to a doctor.",
+              "images": [
+                {
+                  "src": "/work/chikitsync/home.webp",
+                  "width": 1440,
+                  "height": 7819,
+                  "caption": "Home page"
+                },
+                {
+                  "src": "/work/chikitsync/chat-consent.webp",
+                  "width": 1440,
+                  "height": 900,
+                  "caption": "Consent before the assistant starts"
+                },
+                {
+                  "src": "/work/chikitsync/chat.webp",
+                  "width": 1440,
+                  "height": 900,
+                  "caption": "Assistant with a shortlist of doctors"
+                },
+                {
+                  "src": "/work/chikitsync/chat-emergency.webp",
+                  "width": 1440,
+                  "height": 900,
+                  "caption": "Fixed 999 message for an emergency"
+                },
+                {
+                  "src": "/work/chikitsync/doctor-search.webp",
+                  "width": 1440,
+                  "height": 1490,
+                  "caption": "Doctor search"
+                },
+                {
+                  "src": "/work/chikitsync/doctor-search-empty.webp",
+                  "width": 1440,
+                  "height": 900,
+                  "caption": "Search with no match"
+                },
+                {
+                  "src": "/work/chikitsync/doctor-detail.webp",
+                  "width": 1440,
+                  "height": 1120,
+                  "caption": "Doctor profile and booking"
+                },
+                {
+                  "src": "/work/chikitsync/bangla.webp",
+                  "width": 360,
+                  "height": 1789,
+                  "caption": "Booking page with a Bangla profile, on a phone"
+                }
+              ]
+            }
+          },
+          {
+            "h": "Visits and records"
+          },
+          {
+            "gallery": {
+              "caption": "Screens a patient uses before and after a visit.",
+              "images": [
+                {
+                  "src": "/work/chikitsync/pay-deposit.webp",
+                  "width": 1440,
+                  "height": 900,
+                  "caption": "Paying the deposit"
+                },
+                {
+                  "src": "/work/chikitsync/appointments.webp",
+                  "width": 1440,
+                  "height": 900,
+                  "caption": "A booked serial number"
+                },
+                {
+                  "src": "/work/chikitsync/live-queue.webp",
+                  "width": 1440,
+                  "height": 1073,
+                  "caption": "Live place in the queue"
+                },
+                {
+                  "src": "/work/chikitsync/appointments-empty.webp",
+                  "width": 1440,
+                  "height": 900,
+                  "caption": "No upcoming appointments"
+                },
+                {
+                  "src": "/work/chikitsync/messages.webp",
+                  "width": 1440,
+                  "height": 900,
+                  "caption": "Messages with the chamber"
+                },
+                {
+                  "src": "/work/chikitsync/records.webp",
+                  "width": 1440,
+                  "height": 900,
+                  "caption": "Records from doctors"
+                },
+                {
+                  "src": "/work/chikitsync/record.webp",
+                  "width": 1440,
+                  "height": 1165,
+                  "caption": "One record with medicines and tests"
+                },
+                {
+                  "src": "/work/chikitsync/records-empty.webp",
+                  "width": 1440,
+                  "height": 900,
+                  "caption": "No records yet"
+                }
+              ]
+            }
+          },
+          {
+            "h": "Ordering medicines"
+          },
+          {
+            "gallery": {
+              "caption": "Screens a patient uses to order from a prescription.",
+              "images": [
+                {
+                  "src": "/work/chikitsync/medicines.webp",
+                  "width": 1440,
+                  "height": 1006,
+                  "caption": "Medicines and orders"
+                },
+                {
+                  "src": "/work/chikitsync/prescription.webp",
+                  "width": 1440,
+                  "height": 1544,
+                  "caption": "Checking the medicines read from a photo"
+                },
+                {
+                  "src": "/work/chikitsync/cart.webp",
+                  "width": 1440,
+                  "height": 1712,
+                  "caption": "Cart"
+                },
+                {
+                  "src": "/work/chikitsync/checkout.webp",
+                  "width": 1440,
+                  "height": 1744,
+                  "caption": "Checkout with a coupon and delivery"
+                },
+                {
+                  "src": "/work/chikitsync/order.webp",
+                  "width": 1440,
+                  "height": 1072,
+                  "caption": "Order waiting for the pharmacy"
+                },
+                {
+                  "src": "/work/chikitsync/order-on-the-way.webp",
+                  "width": 1440,
+                  "height": 1072,
+                  "caption": "Order on the way"
+                },
+                {
+                  "src": "/work/chikitsync/medicines-empty.webp",
+                  "width": 1440,
+                  "height": 1064,
+                  "caption": "No orders yet"
+                },
+                {
+                  "src": "/work/chikitsync/cart-empty.webp",
+                  "width": 1440,
+                  "height": 900,
+                  "caption": "Empty cart"
+                }
+              ]
+            }
+          },
+          {
+            "h": "Doctor"
+          },
+          {
+            "gallery": {
+              "caption": "Screens for doctors.",
+              "images": [
+                {
+                  "src": "/work/chikitsync/doctor-live-day.webp",
+                  "width": 1440,
+                  "height": 1023,
+                  "caption": "A chamber day in progress"
+                },
+                {
+                  "src": "/work/chikitsync/doctor-appointments.webp",
+                  "width": 1440,
+                  "height": 900,
+                  "caption": "Appointments"
+                },
+                {
+                  "src": "/work/chikitsync/doctor-availability.webp",
+                  "width": 1440,
+                  "height": 1330,
+                  "caption": "Chamber days and serial limits"
+                },
+                {
+                  "src": "/work/chikitsync/doctor-patients.webp",
+                  "width": 1440,
+                  "height": 900,
+                  "caption": "Patient list"
+                },
+                {
+                  "src": "/work/chikitsync/doctor-patient.webp",
+                  "width": 1440,
+                  "height": 900,
+                  "caption": "One patient"
+                },
+                {
+                  "src": "/work/chikitsync/record-editor.webp",
+                  "width": 1440,
+                  "height": 1802,
+                  "caption": "Writing a record"
+                },
+                {
+                  "src": "/work/chikitsync/record-sent.webp",
+                  "width": 1440,
+                  "height": 1345,
+                  "caption": "A sent record"
+                },
+                {
+                  "src": "/work/chikitsync/doctor-messages.webp",
+                  "width": 1440,
+                  "height": 900,
+                  "caption": "Messages"
+                },
+                {
+                  "src": "/work/chikitsync/doctor-assistants.webp",
+                  "width": 1440,
+                  "height": 900,
+                  "caption": "Assistants"
+                },
+                {
+                  "src": "/work/chikitsync/doctor-onboarding.webp",
+                  "width": 1440,
+                  "height": 900,
+                  "caption": "Setting up a profile"
+                },
+                {
+                  "src": "/work/chikitsync/doctor-profile.webp",
+                  "width": 1440,
+                  "height": 1150,
+                  "caption": "Profile"
+                },
+                {
+                  "src": "/work/chikitsync/doctor-credentials.webp",
+                  "width": 1440,
+                  "height": 900,
+                  "caption": "Credentials"
+                },
+                {
+                  "src": "/work/chikitsync/doctor-verification.webp",
+                  "width": 1440,
+                  "height": 908,
+                  "caption": "Verification history"
+                },
+                {
+                  "src": "/work/chikitsync/doctor-billing.webp",
+                  "width": 1440,
+                  "height": 900,
+                  "caption": "Billing"
+                }
+              ]
+            }
+          },
+          {
+            "h": "Doctor's assistant"
+          },
+          {
+            "gallery": {
+              "caption": "Screens for the person who runs the chamber.",
+              "images": [
+                {
+                  "src": "/work/chikitsync/assistant-today.webp",
+                  "width": 1440,
+                  "height": 1206,
+                  "caption": "Today's call order"
+                },
+                {
+                  "src": "/work/chikitsync/assistant-days.webp",
+                  "width": 1440,
+                  "height": 900,
+                  "caption": "Coming days"
+                },
+                {
+                  "src": "/work/chikitsync/assistant-messages.webp",
+                  "width": 1440,
+                  "height": 900,
+                  "caption": "Messages from patients"
+                }
+              ]
+            }
+          },
+          {
+            "h": "Pharmacy"
+          },
+          {
+            "gallery": {
+              "caption": "Screens for pharmacy staff.",
+              "images": [
+                {
+                  "src": "/work/chikitsync/pharmacy-orders.webp",
+                  "width": 1440,
+                  "height": 900,
+                  "caption": "Incoming orders"
+                },
+                {
+                  "src": "/work/chikitsync/pharmacy-order.webp",
+                  "width": 1440,
+                  "height": 1542,
+                  "caption": "Checking an order against its prescription"
+                },
+                {
+                  "src": "/work/chikitsync/pharmacy-medicines.webp",
+                  "width": 1440,
+                  "height": 900,
+                  "caption": "Prices and stock"
+                },
+                {
+                  "src": "/work/chikitsync/pharmacy-settings.webp",
+                  "width": 1440,
+                  "height": 1391,
+                  "caption": "Delivery fees and coupons"
+                }
+              ]
+            }
+          },
+          {
+            "h": "Admin"
+          },
+          {
+            "gallery": {
+              "caption": "Screens for administrators.",
+              "images": [
+                {
+                  "src": "/work/chikitsync/admin-queue.webp",
+                  "width": 1440,
+                  "height": 900,
+                  "caption": "Doctor verification queue"
+                },
+                {
+                  "src": "/work/chikitsync/admin-doctors.webp",
+                  "width": 1440,
+                  "height": 900,
+                  "caption": "Doctors"
+                },
+                {
+                  "src": "/work/chikitsync/admin-patients.webp",
+                  "width": 1440,
+                  "height": 900,
+                  "caption": "Patients"
+                },
+                {
+                  "src": "/work/chikitsync/admin-pharmacies.webp",
+                  "width": 1440,
+                  "height": 900,
+                  "caption": "Pharmacies"
+                },
+                {
+                  "src": "/work/chikitsync/admin-specialties.webp",
+                  "width": 1440,
+                  "height": 900,
+                  "caption": "Specialties"
+                },
+                {
+                  "src": "/work/chikitsync/admin-billing.webp",
+                  "width": 1440,
+                  "height": 900,
+                  "caption": "Billing"
+                },
+                {
+                  "src": "/work/chikitsync/admin-audit-log.webp",
+                  "width": 1440,
+                  "height": 900,
+                  "caption": "Audit log"
+                }
+              ]
+            }
+          },
+          {
+            "h": "Accounts and information"
+          },
+          {
+            "gallery": {
+              "caption": "Screens for signing in, settings and policies.",
+              "images": [
+                {
+                  "src": "/work/chikitsync/sign-in.webp",
+                  "width": 1440,
+                  "height": 1034,
+                  "caption": "Sign in"
+                },
+                {
+                  "src": "/work/chikitsync/register.webp",
+                  "width": 1440,
+                  "height": 1134,
+                  "caption": "Create an account"
+                },
+                {
+                  "src": "/work/chikitsync/account.webp",
+                  "width": 1440,
+                  "height": 1163,
+                  "caption": "Account and privacy settings"
+                },
+                {
+                  "src": "/work/chikitsync/for-doctors.webp",
+                  "width": 1440,
+                  "height": 1422,
+                  "caption": "Page for doctors who want to join"
+                },
+                {
+                  "src": "/work/chikitsync/privacy.webp",
+                  "width": 1440,
+                  "height": 1214,
+                  "caption": "Privacy policy"
+                },
+                {
+                  "src": "/work/chikitsync/terms.webp",
+                  "width": 1440,
+                  "height": 1354,
+                  "caption": "Terms of use"
+                },
+                {
+                  "src": "/work/chikitsync/not-found.webp",
+                  "width": 1440,
+                  "height": 900,
+                  "caption": "Page not found"
+                }
+              ]
+            }
+          }
+        ]
       }
     ],
     "references": [

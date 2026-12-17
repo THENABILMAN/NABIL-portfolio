@@ -9,6 +9,7 @@ export type Block =
   | { h: string }
   | { list: string[] }
   | { image: { src: string; alt: string; width: number; height: number; caption: string } }
+  | { gallery: { caption: string; images: { src: string; width: number; height: number; caption: string }[] } }
   | { flow: { caption: string; steps: { label: string; kind: string; note: string }[] } }
   | { table: { caption: string; head: string[]; rows: string[][] } }
   | { bars: { caption: string; series: string[]; rows: { label: string; values: number[]; shown: string[] }[] } };

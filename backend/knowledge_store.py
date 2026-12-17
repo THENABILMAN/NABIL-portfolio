@@ -119,6 +119,8 @@ def case_study_text(section: Dict[str, Any]) -> str:
             parts.extend(", ".join(row) + "." for row in block["table"]["rows"])
         elif "flow" in block:
             parts.extend(f"{step['label']}: {step['note']}" for step in block["flow"]["steps"])
+        elif "gallery" in block:
+            parts.append(block["gallery"]["caption"])
         elif "image" not in block:
             parts.append(as_text(block.get("p") or block.get("list") or f"{block['h']}."))
     return " ".join(parts)
