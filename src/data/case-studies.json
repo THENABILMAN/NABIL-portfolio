@@ -492,11 +492,11 @@
           },
           {
             "image": {
-              "src": "/work/texttosql-ask.png",
-              "alt": "The TEXTtoSQL app showing a question in English, the LEFT JOIN query it wrote and ten result rows from MariaDB",
-              "width": 1457,
-              "height": 941,
-              "caption": "A question in English, the SQL the model wrote, and the rows it returned."
+              "src": "/work/texttosql-admin-ask.png",
+              "alt": "The TEXTtoSQL Admin app showing a question in English, the LEFT JOIN query it wrote and the first of ten result rows from MariaDB",
+              "width": 1384,
+              "height": 892,
+              "caption": "TEXTtoSQL Admin with a question in English, the SQL the model wrote, and the rows it returned."
             }
           }
         ]
@@ -594,11 +594,11 @@
           },
           {
             "image": {
-              "src": "/work/texttosql-design.png",
-              "alt": "The TEXTtoSQL app showing tables and relationships designed from a written scenario",
-              "width": 1457,
-              "height": 941,
-              "caption": "Tables and relationships designed from a written scenario."
+              "src": "/work/texttosql-admin-design.png",
+              "alt": "The TEXTtoSQL Admin app showing five tables and their relationships designed from a written hospital scenario",
+              "width": 1384,
+              "height": 892,
+              "caption": "TEXTtoSQL Admin with the tables and relationships it designed from a written scenario."
             }
           }
         ]
