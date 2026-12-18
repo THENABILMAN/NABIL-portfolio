@@ -5,13 +5,13 @@
  * object at rest matches its poster exactly.
  */
 
-export type ChromeObject = "cross" | "usb" | "wave" | "voice";
+export type ChromeObject = "orbit" | "helix" | "usb" | "voice";
 
 /** Pixel size of the poster, and the framing: centre x, centre y, zoom (in units of the height). */
 export const SCENES: Record<ChromeObject, { width: number; height: number; view: [number, number, number] }> = {
-  cross: { width: 1000, height: 1000, view: [0, 0.07, 1.06] },
   usb: { width: 1000, height: 1000, view: [0, 0.07, 1.06] },
-  wave: { width: 1000, height: 1000, view: [0, 0.07, 1.02] },
+  orbit: { width: 1000, height: 1000, view: [0, 0.07, 1.02] },
+  helix: { width: 1000, height: 1000, view: [0, 0.07, 1.0] },
   voice: { width: 1600, height: 720, view: [0, 0.1, 0.88] },
 };
 
@@ -20,11 +20,6 @@ void main(){vec2 p=vec2(gl_VertexID&1,gl_VertexID>>1)*4.-1.;gl_Position=vec4(p,0
 
 /** Only the requested object is compiled in, which keeps compile times short on Windows. */
 const FIELD: Record<ChromeObject, string> = {
-  cross: `
-float body(vec3 p){
-  vec3 q=turn(p,.5,0.);q.xy*=r2(.5);
-  return smin(box(q,vec3(1.15,.38,.38),.36),box(q,vec3(.38,1.15,.38),.36),.22);
-}`,
   usb: `
 float body(vec3 p){
   vec3 q=turn(p,.55,0.);q.xy*=r2(.62);
@@ -32,15 +27,44 @@ float body(vec3 p){
   b=max(b,-box(vec3(abs(q.x)-.15,q.y-.95,abs(q.z)-.15),vec3(.08,.09,.1),.01));
   return smin(a,b,.06);
 }`,
-  wave: `
+  orbit: `
 float body(vec3 p){
-  vec3 q=turn(p,.6,-.12);float d=9.;
-  float h[7]=float[7](.18,.55,.98,.42,1.2,.66,.24);
-  for(int i=0;i<7;i++){
-    float g=h[i]*(1.+.35*Amp*sin(T*4.+float(i)*1.7)),x=(float(i)-3.)*.42;
-    d=min(d,cap(q,vec3(x,-g,0),vec3(x,g,0),.155));
+  vec3 q=turn(p,.4,-.4);
+  float core=length(q)-.42*(1.+.08*Amp*sin(T*5.));
+  float a=atan(q.y,q.x),e=.5+.5*cos(a-1.2);
+  float rr=1.02+.17*e*sin(a*9.+T*3.*Amp);
+  float ring=(length(vec2(length(q.xy)-rr,q.z))-.075)*.55;
+  vec3 s=q;s.yz*=r2(1.25);s.xy*=r2(.35);
+  float ring2=length(vec2(length(s.xy)-1.38,s.z))-.05;
+  return min(smin(core,ring,.04),ring2);
+}`,
+  helix: `
+// Point on a strand at height y. Two strands, half a turn apart, 2.6 radians per unit of height.
+vec3 hp(float y,float ph){float w=y*2.6+ph;return vec3(.6*cos(w),y,.6*sin(w));}
+// Distance to one strand: find the turns of the strand at this point's angle, and measure a short
+// piece of tube around each, instead of the whole strand.
+float strand(vec3 q,float ph){
+  const float P=6.28318/2.6;float yc=(atan(q.z,q.x)-ph)/2.6,y0=yc+P*floor((q.y-yc)/P+.5),d=9.;
+  for(int j=-1;j<=1;j++){
+    float y=y0+float(j)*P,a=clamp(y-.16,-1.25,1.25),m=clamp(y,-1.25,1.25),b=clamp(y+.16,-1.25,1.25);
+    d=min(d,min(cap(q,hp(a,ph),hp(m,ph),.08),cap(q,hp(m,ph),hp(b,ph),.08)));
   }
-  return smin(d,cap(q,vec3(-1.3,0,0),vec3(1.3,0,0),.04),.22);
+  return d;
+}
+float body(vec3 p){
+  vec3 q=turn(p,.3,-.18);
+  float d=min(strand(q,0.),strand(q,3.14159));
+  // Only the three nearest rungs can be closest.
+  float c=clamp(floor((q.y+1.05)/.42+.5),0.,5.);
+  for(int i=-1;i<=1;i++){
+    float k=c+float(i);if(k<0.||k>5.)continue;
+    float y=-1.05+.42*k,w=y*2.6;
+    vec3 a=hp(y,0.);
+    float r=cap(q,a,vec3(-a.x,y,-a.z),.055);
+    vec3 m=q-vec3(0,y,0);m.xz*=r2(w);
+    d=smin(d,smin(r,box(m,vec3(.08,.16,.16),.07),.05),.05);
+  }
+  return d;
 }`,
   voice: `
 float body(vec3 p){
@@ -55,7 +79,10 @@ float body(vec3 p){
 }`,
 };
 
-const FLOOR: Record<ChromeObject, number> = { cross: -1.5, usb: -1.5, wave: -1.5, voice: -1.75 };
+const FLOOR: Record<ChromeObject, number> = { orbit: -1.6, helix: -1.7, usb: -1.5, voice: -1.75 };
+
+/** How deep the hover ripple cuts. Thin tubes get a shallow one, or it eats through them. */
+const RIPPLE: Record<ChromeObject, number> = { orbit: 0.012, helix: 0.01, usb: 0.035, voice: 0.035 };
 
 export function fragment(object: ChromeObject): string {
   return `#version 300 es
@@ -70,7 +97,7 @@ float cap(vec3 p,vec3 a,vec3 b,float r){vec3 pa=p-a,ba=b-a;return length(pa-ba*c
 ${FIELD[object]}
 float map(vec3 p){
   float d=body(p);
-  if(Rip>.002&&d<.3)d+=Rip*.035*sin(p.x*5.+T*5.)*sin(p.y*4.3-T*4.1+p.z*3.);
+  if(Rip>.002&&d<.3)d+=Rip*${RIPPLE[object].toFixed(3)}*sin(p.x*5.+T*5.)*sin(p.y*4.3-T*4.1+p.z*3.);
   return d;
 }
 vec3 N(vec3 p){vec2 e=vec2(.004,0);return normalize(vec3(map(p+e.xyy)-map(p-e.xyy),map(p+e.yxy)-map(p-e.yxy),map(p+e.yyx)-map(p-e.yyx)));}
@@ -86,14 +113,19 @@ vec3 env(vec3 d){
   return c*(1.-.9*sb(y,-.10,.03,.035));
 }
 vec3 shade(vec3 p,vec3 rd){
-  vec3 n=N(p),r=reflect(rd,n);float tint=1.,t=.05;
+  vec3 n=N(p),r=reflect(rd,n),near=p;float t=.05,best=9.;
+  // A reflected neighbour gets a soft edge, like the silhouette, so it does not crawl without anti-aliasing.
   for(int i=0;i<40;i++){
-    float e=map(p+n*.01+r*t);
-    if(e<.002){r=reflect(r,N(p+n*.01+r*t));tint=.86;break;}
+    vec3 q=p+n*.01+r*t;float e=map(q);
+    if(e<.002){best=0.;near=q;break;}
+    float k=e/(t*.012);if(k<best){best=k;near=q;}
     t+=e;if(t>3.)break;
   }
+  float hit=1.-smoothstep(0.,1.,best);
+  vec3 r2=hit>0.?reflect(r,N(near)):r;
   vec3 c=vec3(env(normalize(r+n*.012)).r,env(r).g,env(normalize(r-n*.016)).b);
-  c*=tint*mix(vec3(.90,.91,.93),vec3(1.),pow(1.-max(dot(-rd,n),0.),5.));
+  if(hit>0.)c=mix(c,.86*vec3(env(normalize(r2+n*.012)).r,env(r2).g,env(normalize(r2-n*.016)).b),hit);
+  c*=mix(vec3(.90,.91,.93),vec3(1.),pow(1.-max(dot(-rd,n),0.),5.));
   float ao=0.;for(int i=1;i<5;i++){float h=.09*float(i);ao+=(h-map(p+n*h))/h;}
   c*=1.-.14*clamp(ao,0.,2.);
   return clamp(c*(1.+c*.12)/(1.+c*.45),0.,1.);

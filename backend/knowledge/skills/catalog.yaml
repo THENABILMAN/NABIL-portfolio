@@ -5,7 +5,7 @@ skills:
     level: Primary
     status: BUILT
     context: professional_and_personal
-    evidence: [jarvis-man, data-island, medimatch-ai, texttosql, fitman, portfolio-digital-twin]
+    evidence: [talisman-agent, data-island, medimatch-ai, texttosql, fitman, portfolio-digital-twin]
   - id: fastapi
     name: FastAPI
     group: Backend and data
@@ -83,21 +83,21 @@ skills:
     level: Experimental
     status: EXPERIMENTAL
     context: personal
-    evidence: [jarvis-man, jarvis, realtime-voice-agent, livekit-vision-agent]
+    evidence: [talisman-agent, jarvis, realtime-voice-agent, livekit-vision-agent]
   - id: voice-ai
     name: Voice AI (STT/TTS)
     group: Voice
     level: Hands-on
     status: EXPERIMENTAL
     context: personal
-    evidence: [jarvis-man, jarvis, realtime-voice-agent, bangla-voice-agent]
+    evidence: [talisman-agent, jarvis, realtime-voice-agent, bangla-voice-agent]
   - id: whisper
     name: Whisper STT
     group: Voice
     level: Hands-on
     status: BUILT
     context: personal
-    evidence: [jarvis-man, bangla-voice-agent]
+    evidence: [talisman-agent, bangla-voice-agent]
   - id: pytorch
     name: PyTorch
     group: Machine learning
@@ -157,7 +157,7 @@ skills:
     level: Experimental
     status: EXPERIMENTAL
     context: personal
-    evidence: [jarvis-man, medimatch-ai]
+    evidence: [talisman-agent, medimatch-ai]
     notes: Local Qwen/Gemma GGUF experiments on RTX 4050 6GB.
   - id: supabase
     name: Supabase / PostgreSQL
@@ -230,7 +230,7 @@ skills:
     level: Working knowledge
     status: BUILT
     context: personal
-    evidence: [jarvis-man, neural-network-numpy]
+    evidence: [talisman-agent, neural-network-numpy]
   - id: scikit-learn
     name: Scikit-learn
     group: Machine learning

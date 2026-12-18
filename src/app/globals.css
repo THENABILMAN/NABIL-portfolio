@@ -127,7 +127,7 @@ body::before {
 
 /* The hero scene. Its foot dissolves into the silver page like a mountain standing in mist. */
 .night-fade {
-  --foot: 8rem;
+  --foot: 10rem;
   mask-image: linear-gradient(
     to top,
     transparent,
@@ -141,13 +141,61 @@ body::before {
 
 @media (min-width: 1024px) {
   .night-fade {
-    --foot: 12rem;
+    --foot: 16rem;
+  }
+}
+
+/*
+ * Dusk: the night carries on under the hero's misty foot and thins out over the work below, with the last
+ * few stars fading. It takes no space: it starts where the mist starts and ends 80vh lower.
+ * --start is the hero's bottom padding plus the fade's foot.
+ */
+.dusk {
+  --start: 18rem;
+  position: relative;
+  z-index: -1;
+  height: 85vh;
+  margin-top: calc(var(--start) * -1);
+  margin-bottom: calc(var(--start) - 85vh);
+  pointer-events: none;
+  background: linear-gradient(
+    to bottom,
+    rgb(5 7 13 / 0.9),
+    rgb(16 21 34 / 0.62) 22%,
+    rgb(52 60 78 / 0.3) 48%,
+    rgb(120 128 144 / 0.1) 72%,
+    transparent
+  );
+}
+
+.dusk::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image:
+    radial-gradient(1.4px 1.4px at 12% 18%, #fff, transparent),
+    radial-gradient(1px 1px at 31% 42%, #fff, transparent),
+    radial-gradient(1.6px 1.6px at 47% 12%, #fff, transparent),
+    radial-gradient(1px 1px at 63% 36%, #fff, transparent),
+    radial-gradient(1.2px 1.2px at 78% 22%, #fff, transparent),
+    radial-gradient(1px 1px at 91% 47%, #fff, transparent),
+    radial-gradient(1.2px 1.2px at 22% 61%, #fff, transparent),
+    radial-gradient(1px 1px at 86% 70%, #fff, transparent);
+  background-size: 520px 420px;
+  opacity: 0.75;
+  mask-image: linear-gradient(to bottom, #000 10%, transparent 60%);
+}
+
+@media (min-width: 1024px) {
+  .dusk {
+    --start: 28rem;
   }
 }
 
 .star {
   translate: -50% -50%;
 }
+
 
 @media (prefers-reduced-motion: no-preference) {
   .star {
@@ -168,6 +216,12 @@ body::before {
   /* Sideways only, and by less, so the telescope keeps its aim and no edge shows. */
   .drift-ground {
     transform: translateX(calc(var(--drift-x, 0) * 10px)) scale(1.01);
+  }
+
+  /* The tube follows the pointer up and down, a few degrees around its pivot. Level with the middle of the hero, it is on the star. */
+  .scope-tilt {
+    transition: transform 1100ms cubic-bezier(0.23, 1, 0.32, 1);
+    transform: rotate(calc(var(--drift-y, 0) * 7deg));
   }
 }
 
@@ -223,6 +277,7 @@ body::before {
   }
 
   body::before,
+  .dusk,
   .no-print {
     display: none;
   }

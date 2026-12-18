@@ -2,7 +2,8 @@
 precision highp float;
 uniform vec2 R,J,C,Star;uniform float U;uniform int Mode;out vec4 o;
 // Offline only: scripts/render-observatory.mjs draws the hero's layers with this.
-// Mode 0 is the sky, 1 the mountain and observatory, 2 the star.
+// Mode 0 is the sky, 1 the mountain and observatory without the telescope's tube, 2 the star,
+// 3 the tube alone (with whatever stands in front of it cut out), so the page can tilt it.
 // C: screen px of the base centre (y down), U: px per unit, Star: px of the star
 float h1(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float h3(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
@@ -13,7 +14,7 @@ mat2 r2(float a){float c=cos(a),s=sin(a);return mat2(c,-s,s,c);}
 float box(vec3 p,vec3 b){vec3 q=abs(p)-b;return length(max(q,0.))+min(max(q.x,max(q.y,q.z)),0.);}
 float cap(vec3 p,vec3 a,vec3 b,float r){vec3 pa=p-a,ba=b-a;return length(pa-ba*clamp(dot(pa,ba)/dot(ba,ba),0.,1.))-r;}
 float cyl(vec3 p,float r,float h){vec2 w=vec2(length(p.xz)-r,abs(p.y)-h);return min(max(w.x,w.y),0.)+length(max(w,0.));}
-bool Bulb=true;const float PI=3.14159265;
+bool Bulb=true,Tube=true;const float PI=3.14159265;
 vec3 Dir;mat3 TF;vec2 az;const vec3 PIV=vec3(0,.98,0);const float WH=.56;
 float ground(vec2 p){
   float r=length(p*vec2(.85,1.)),k=smoothstep(1.55,2.6,r);
@@ -117,8 +118,7 @@ vec2 scope(vec3 p){
   d=min(d,cyl(q-vec3(0,-.58,0),.15,.07)-.015);d=min(d,cyl(q-vec3(0,-.72,0),.06,.1)-.006);
   d=min(d,cyl(q-vec3(-.275,.25,0),.04,.36)-.004);d=min(d,cyl(q-vec3(-.275,.62,0),.055,.05)-.004);
   d=min(d,cap(q,vec3(-.2,.05,0),vec3(-.275,.05,0),.014));d=min(d,cap(q,vec3(-.2,.45,0),vec3(-.275,.45,0),.014));
-  m=vec2(d,6.);
-  if(length(q.xz)<.222)m=U2(m,vec2(abs(q.y-.95)-.004,7.));
+  if(Tube){m=vec2(d,6.);if(length(q.xz)<.222)m=U2(m,vec2(abs(q.y-.95)-.004,7.));}
   // fork and pier
   vec3 s=vec3(dot(p.xz,az),p.y,dot(p.xz,vec2(-az.y,az.x)));
   float f=box(vec3(s.x,s.y-.72,abs(s.z)-.275),vec3(.085,.3,.028))-.01;
@@ -204,6 +204,7 @@ void main(){
     float sp=exp(-abs(d.y)*260./(1.+3.*abs(d.x)))*exp(-abs(d.x)*3.2)+exp(-abs(d.x)*260./(1.+3.*abs(d.y)))*exp(-abs(d.y)*3.2);
     vec2 e=r2(.7854)*d;sp+=.35*(exp(-abs(e.y)*300.)*exp(-abs(e.x)*9.)+exp(-abs(e.x)*300.)*exp(-abs(e.y)*9.));
     vec3 c=vec3(.75,.87,1.15)*g+vec3(.85,.93,1.1)*sp*1.6;c=1.-exp(-c*1.2);float a=max(c.r,max(c.g,c.b));o=vec4(c/max(a,1e-4),a);return;}
+  Tube=Mode!=1;
   vec2 pv=C+vec2(0,-PIV.y*U),sd=normalize(vec2(Star.x-pv.x,pv.y-Star.y));
   Dir=normalize(vec3(sd,.30));az=normalize(Dir.xz);
   vec3 X=normalize(cross(Dir,vec3(-az.y,0,az.x)));TF=mat3(X,Dir,cross(X,Dir));
@@ -212,6 +213,7 @@ void main(){
   vec3 ro=vec3(0,H,D),rd=normalize(vec3(s.x,s.y-H,-D));
   float t=3.,hit=0.;vec2 m;
   for(int i=0;i<300;i++){m=map(ro+rd*t);if(m.x<.0006*t*.35){hit=1.;break;}t+=m.x*.8;if(t>16.)break;}
+  if(Mode==3&&(hit<.5||m.y<5.5)){o=vec4(0);return;}
   // light haze from the red lamps and the bulb
   vec3 hz=vec3(0);{vec3 l=WP-ro;float q=dot(l,rd);float d=length(l-rd*q);if(q<t+.1)hz+=vec3(1.,.5,.18)*.0035/(d*d+.004);}
   if(hit<.5){vec4 f=ranges(px);float a=clamp(max(hz.r,hz.g),0.,1.);

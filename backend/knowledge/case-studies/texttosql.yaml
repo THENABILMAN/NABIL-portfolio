@@ -2,7 +2,12 @@ slug: texttosql
 project: texttosql
 object: usb
 title: 'A database lab on a pendrive: writing and checking SQL on a 4 GB PC'
-finding: I trained my own model on a laptop GPU. It tied with the original, 66 to 66, so I shipped the original.
+finding: A 1 GB folder on a pendrive answers 66 of 80 database questions on a 4 GB PC, and runs every query before you see it.
+summary: >-
+  TEXTtoSQL lets a student **ask a database a question in plain English** and get back the SQL query that answers it.
+  A 1.5-billion-parameter AI model, **shrunk from 3.1 GB to under 1 GB**, and a real MariaDB database **run from a
+  pendrive** on a 4 GB PC with no internet and nothing to install. Every query is **run on a private copy of the
+  database before you see it**, and if it fails, the error goes back to the AI for another try.
 abstract: >-
   TEXTtoSQL puts a 1.5-billion-parameter model, a real MariaDB server and a testing loop in one folder of about 1 GB, so
   it runs from a pendrive on a PC with 4 GB of memory and no GPU, internet or installation. Each query is executed on a

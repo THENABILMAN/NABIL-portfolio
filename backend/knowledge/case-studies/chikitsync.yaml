@@ -1,8 +1,16 @@
 slug: chikitsync
 project: medimatch-ai
-object: cross
+object: helix
 title: 'Rules before models: from symptoms to a serial number in Bangladesh'
-finding: My emergency rules pass the phrases I tuned them on. On phrases they had never seen, they missed up to 88%.
+finding: One platform for the whole visit, from finding the right doctor to a place in the queue, records and medicines.
+summary: >-
+  Chikitsync is a **full clinic platform** for Bangladesh, with web and Flutter apps for **patients, doctors, their
+  assistants, pharmacies and admins**. A patient **describes how they feel** in English, Bangla or Banglish, and a local
+  AI assistant asks follow-up questions and suggests which specialist to see. They book a doctor and get **a serial
+  number with a live place in the queue**, receive records after the visit, and **order medicines from a photo of the
+  prescription**, which the pharmacy checks. Underneath, **plain code makes every decision that matters**: fixed rules
+  catch emergencies before any AI runs, and only the database hands out serial numbers. **Every doctor, patient and
+  order in it is made-up test data.**
 abstract: >-
   Chikitsync takes a patient from a first message in English, Bangla or Banglish to a numbered place in a doctor's
   queue. Fixed rules check each message before any model runs, a local language model estimates the likely cause, and
@@ -10,9 +18,9 @@ abstract: >-
   same moment receive 20 different serials. The most useful result is negative. On unseen wording the emergency rules
   missed between 61% and 88% of phrases, so a good score on known phrases says little about the next patient.
 facts:
-  - {value: '7,537', label: doctors in the searchable directory}
+  - {value: 5 roles, label: 'patients, doctors, assistants, pharmacies and admins'}
   - {value: 20 of 20, label: simultaneous bookings given different serials}
-  - {value: '1,129', label: backend tests passing}
+  - {value: '1,525', label: 'automated tests passing across backend, web and phone'}
 sections:
   - heading: Introduction
     blocks:

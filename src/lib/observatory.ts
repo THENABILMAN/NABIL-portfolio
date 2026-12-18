@@ -7,6 +7,9 @@
 /** Centre of the dot of the "i" in the display face at the size Hero.tsx sets it. */
 export const STAR = { x: 84.03, y: 6.6 };
 
+/** Height of the telescope's pivot above the base, in units. Must match PIV in scripts/observatory.glsl. */
+export const PIVOT = 0.98;
+
 export interface Shape {
   name: string;
   /** Screens this picture is for. The first match wins. */

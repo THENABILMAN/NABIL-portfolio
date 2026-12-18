@@ -94,6 +94,18 @@
   confidence: none
   entity_id: medimatch-ai
   evidence: []
+- id: claim-talisman-built
+  claim: Nabil built Talisman Agent (formerly JARVIS-MAN), a Windows voice assistant with on-device speech, permission rules checked in code and a free public installer.
+  status: BUILT
+  confidence: high
+  entity_id: talisman-agent
+  evidence: [website, github, personal_statement]
+- id: claim-talisman-user-numbers
+  claim: Talisman Agent has a known number of downloads or active users.
+  status: UNVERIFIED
+  confidence: none
+  entity_id: talisman-agent
+  evidence: []
 - id: claim-texttosql-built
   claim: Nabil built TEXTtoSQL, an offline English-to-SQL assistant that executes and checks its SQL.
   status: BUILT

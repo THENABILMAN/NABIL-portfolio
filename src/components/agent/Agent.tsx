@@ -6,6 +6,7 @@ import { queryDigitalTwin } from "@/lib/api";
 import type { ChatTurn, TwinResponse } from "@/types/portfolio";
 
 const QUESTIONS = [
+  "What is Talisman Agent?",
   "What is Chikitsync?",
   "How accurate is the finger mouse?",
   "Is FITMAN in production?",

@@ -1,0 +1,123 @@
+slug: talisman
+project: talisman-agent
+object: orbit
+title: An assistant that stays on your PC and waits for your yes
+finding: You talk, it does the task on your PC. A rule file in code, not the model, decides what it may do alone.
+summary: >-
+  Talisman is a voice assistant you install on Windows and talk to like a person. **Your voice never leaves your PC**:
+  Whisper turns speech into text and Kokoro speaks the reply, both running on your own machine. Its **brain is your
+  choice**, a small AI model on your graphics card or an online one picked with an API key, and it uses **about 30
+  tools** to open apps, type, browse or build a scene in Blender. Before any tool runs, **a rule file checked in code**
+  decides allow, ask or block, so **risky actions always wait for your yes**.
+abstract: >-
+  Talisman Agent is a voice assistant for Windows and the updated version of JARVIS-MAN. It hears with Whisper and speaks
+  with Kokoro on the user's own PC, so no speech company receives their voice. Its brain is either a local Qwen3-VL 4B
+  model or an online model chosen by API key, and it picks from about 30 tools to open apps, read pages, type, set timers
+  or build a scene in Blender. Three choices shape it. Permission is checked in code before every tool runs, so the
+  model cannot approve its own risky action. Memory is one SQLite file that learns only while the user is quiet. And a
+  webcam can replace the mouse, because a network written in plain NumPy caught 74 of 90 clicks where hand-written rules
+  caught 12. Version 0.3.0 is a free download for Windows 10 and 11.
+facts:
+  - {value: '0.3.0', label: 'free release for Windows 10 and 11'}
+  - {value: about 30, label: tools the brain can call}
+  - {value: 74 of 90, label: 'clicks caught by the finger mouse, against 12 for rules'}
+sections:
+  - heading: Introduction
+    blocks:
+      - p: >-
+          Many voice assistants send speech to a server. Talisman turns speech into text and text into speech on the
+          user's PC [1]. Only the brain can be online, and the user chooses whether it is.
+      - p: >-
+          An assistant that can close apps, send messages or shut the PC down needs a limit the model cannot argue with.
+          This study covers where that limit sits, how the assistant remembers, and how a hand became the mouse.
+  - heading: System
+    blocks:
+      - flow:
+          caption: One spoken request, from the microphone to the reply.
+          steps:
+            - {label: Listening, kind: model, note: 'Silero VAD notices when speech starts and stops.'}
+            - {label: Hearing, kind: model, note: 'Whisper small.en writes the words down on the graphics card.'}
+            - {label: Remembering, kind: code, note: 'The 3 closest facts and the profile are added quietly.'}
+            - {label: Thinking, kind: model, note: 'A local or online model reads the request and picks a tool.'}
+            - {label: Permission, kind: code, note: 'The rule file says allow, ask or deny before any tool runs.'}
+            - {label: Speaking, kind: model, note: 'Kokoro starts reading the reply before it is finished.'}
+      - table:
+          caption: Where each part runs.
+          head: [Part, Built with, Runs]
+          rows:
+            - [Hearing, 'Silero VAD, faster-whisper', On the PC]
+            - [Speaking, Kokoro (ONNX), On the PC]
+            - [Memory, 'SQLite, bge-small (ONNX Runtime)', On the PC]
+            - [Brain on the PC, 'Qwen3-VL 4B through Ollama, or LM Studio', On the PC]
+            - [Brain online, 'Groq, Gemini, OpenAI, Claude, DeepSeek or OpenRouter', 'Online, by API key']
+            - [Desktop app, 'Tauri 2, TypeScript, Vite, WebView2', On the PC]
+  - heading: Method
+    blocks:
+      - h: A yes that the model cannot fake
+      - p: >-
+          The user sets a rule for each kind of action. Before any tool runs, code reads the rule file and allows it,
+          asks with an approval card, or denies it. Shutting down, buying, sending and deleting always wait for a yes.
+          Because the check is code, a persuasive answer from the model changes nothing.
+      - p: >-
+          Talisman browses in its own Edge window, driven by Playwright, and never types into password or card fields.
+      - h: A brain the user chooses
+      - p: >-
+          During setup it suggests a model the PC can run, or the user adds a key. Groq and Gemini keys are free [1]. The
+          local model, Qwen3-VL 4B, can also see, so the user can show it something on camera, paste a photo, or point
+          and ask "what is this?".
+      - h: Memory that learns in the quiet
+      - p: >-
+          Everything lives in one file, memory.db: conversations word for word, short facts such as "you drink tea, not
+          coffee", and a profile of the user. After about 12 seconds of quiet, Talisman rereads the conversation and
+          saves anything lasting. A similar fact is updated, not duplicated. Learning stops the moment the user speaks,
+          so the model is free to answer.
+      - p: >-
+          Each fact has a meaning vector from bge-small, made in about 4 ms on the processor. A message finds the 3
+          closest facts, so "what should I drink?" finds tea with no word in common. A new profile is thrown away if it
+          misses too many important facts. Saying "forget about" a topic deletes it, and that topic is not learned again.
+      - h: Long tasks
+      - p: >-
+          With a large online model it plans and works through up to 40 steps. In Blender it builds the scene one step at
+          a time, checks for problems such as no camera or floating objects, fixes them and renders a video. MCP servers
+          and skills add tools and know-how without changing its code.
+      - h: A hand as the mouse
+      - p: >-
+          MediaPipe finds 21 points on the hand, which become 50 features. A network sees them at three moments across
+          0.14 seconds, because a tap is a movement and not a pose. Two hidden layers of 128 and 64 units separate the
+          hand states, with back-propagation and Adam written out in NumPy. A point moves the cursor, a pinch clicks and
+          two fingers scroll.
+  - heading: Results
+    blocks:
+      - p: >-
+          The gesture network was measured in JARVIS-MAN, the version before Talisman. Each of three recordings was left
+          out of training once and used only for testing.
+      - bars:
+          caption: Gestures and clicks on recordings left out of training. Higher is better.
+          series: [Hand-written rules, Trained network]
+          rows:
+            - {label: Gestures recognised, values: [59.2, 87.4], shown: ['59.2%', '87.4%']}
+            - {label: Left clicks caught, values: [13, 82], shown: ['12 of 90', '74 of 90']}
+            - {label: Right clicks caught, values: [11, 64], shown: ['6 of 56', '36 of 56']}
+      - p: >-
+          Clicks that nobody made fell from 39 to 12 over 7.2 minutes. To reach other hands, I added 15,717 hands of 7,977
+          people from the public HaGRIDv2 dataset [3], then tested on 3,356 hands of people in no training data.
+      - table:
+          caption: 'Posed photos of 1,263 people the network had never seen.'
+          head: [Measure, My recordings only, With HaGRIDv2]
+          rows:
+            - ['Gestures recognised, average of five', 89.0%, 98.9%]
+            - [Other hand shapes taken for a click, 1.9%, 0.2%]
+  - heading: Limits
+    blocks:
+      - p: >-
+          Talisman runs on Windows only. The installer is not code-signed yet, so Windows warns before it runs, and setup
+          downloads about 1.5 GB of Python and libraries and 340 MB of models [1]. The releases are public [2] but the
+          source code is not.
+      - p: >-
+          All three click recordings are of one person. The wider test uses posed photos, so it cannot say how well
+          strangers will tap. I also tuned the rules and the training while looking at these recordings, so only new ones
+          would be a fully independent test. There is no measure yet of how often the assistant completes a task.
+references:
+  - {label: 'Talisman Agent, download page', url: 'https://talisman-agent-omega.vercel.app/'}
+  - {label: 'Talisman Agent releases on GitHub', url: 'https://github.com/THENABILMAN/talisman-releases/releases'}
+  - {label: 'Nuzhdin et al., HaGRIDv2, 2024', url: 'https://arxiv.org/abs/2412.01508'}

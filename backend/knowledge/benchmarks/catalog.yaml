@@ -78,7 +78,7 @@ benchmarks:
     reproducible: true
     notes: Lower is better. No clinician reviewed the phrases.
   - id: jarvis-man-gestures
-    project: jarvis-man
+    project: talisman-agent
     metric: gestures_recognised_left_out_recordings
     value: 87.4
     unit: "%"
@@ -91,7 +91,7 @@ benchmarks:
     reproducible: false
     notes: Hand-written rules reached 59.2%. One person only.
   - id: jarvis-man-hagrid
-    project: jarvis-man
+    project: talisman-agent
     metric: gestures_recognised_unseen_people
     value: 98.9
     unit: "%"

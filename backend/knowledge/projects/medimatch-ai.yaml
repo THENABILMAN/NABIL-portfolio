@@ -9,8 +9,11 @@ one_line: Takes a patient in Bangladesh from symptoms to a doctor's serial numbe
 problem: Patients in Bangladesh describe illness in English, Bangla or Banglish, choose a specialist by guesswork and
   wait at a chamber by serial number.
 goal: Ask about the symptoms, suggest a specialty, show doctors in the patient's city, and give a serial number.
-nabil_contribution: Built the FastAPI backend, a LangGraph assistant on local models, vector search over doctors, serial
-  booking in Postgres, prescription reading, and web and Flutter apps. Emergency rules run before any model, so an alert
+nabil_contribution: >-
+  Built the whole platform for five roles (patients, doctors, doctors' assistants, pharmacies and
+  admins), with the FastAPI backend, a LangGraph assistant on local models, vector search over doctors, serial booking with a
+  live queue in Postgres, records from doctors, medicine orders from a prescription photo checked by the pharmacy, doctor
+  verification by admins, and web and Flutter apps. Emergency rules run before any model, so an alert
   never depends on the LLM.
 architecture: React and Flutter apps → FastAPI → emergency rules → LangGraph assistant on local models → MongoDB vector
   search → Supabase Postgres. Postgres is the source of truth and MongoDB is only a search index.
@@ -46,6 +49,8 @@ benchmarks:
 - medimatch-rules-unseen
 limitations:
 - 'Not in production: it is a university project, not a launched medical service.'
+- All doctors, patients, pharmacies and orders in it are made-up test data (Nabil, 2026-12-18). No real doctor directory
+  is connected.
 - Retrieval was measured on demo data with 3 specialties, where a precision near 33% is close to random choice.
 - The assistant never prescribes. It names a likely cause for a doctor to confirm, and no clinician has reviewed it.
 - Emergencies depend on fixed rules alone, and those rules miss wording they have not seen.
@@ -59,3 +64,6 @@ evidence:
 - type: resume
   source: public/resume.pdf
   description: Project listed on resume as MediMatch AI
+- type: personal_statement
+  source: Nabil
+  description: All data in the app is made-up test data, stated 2026-12-18.

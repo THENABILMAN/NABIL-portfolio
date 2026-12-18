@@ -5,8 +5,14 @@ import Image from "next/image";
 import { getRenderer, type Pose } from "@/lib/chrome/renderer";
 import { SCENES, type ChromeObject } from "@/lib/chrome/shader";
 
-/** Frame times in ms. Above SLOW the picture gets smaller; above STOP at the smallest size, the poster stays. */
-const SLOW = 19;
+/**
+ * Gaps between frames in ms, averaged over 30 frames. Above SLOW (under about 30 a second) the picture gets
+ * smaller; under FAST it grows back, which a 60 Hz screen (16.7) always allows, so a slow patch never leaves it
+ * blurry for good. Above STOP at the smallest size, the poster stays.
+ * The gap is the only signal: the GPU works after the frame is handed over, so timing the draw call says nothing.
+ */
+const SLOW = 34;
+const FAST = 24;
 const STOP = 42;
 const MAX_PIXELS = 1_700_000;
 
@@ -78,7 +84,8 @@ export default function Chrome({
       const wide = box.clientWidth;
       const tall = box.clientHeight;
       if (!wide || !tall) return;
-      const density = sharp ? 2 : Math.min(devicePixelRatio, 1.25) * scale;
+      // At rest, twice the screen's pixels, so the browser's downscale smooths the edges.
+      const density = sharp ? Math.min(devicePixelRatio * 2, 3) : Math.min(devicePixelRatio, 1.5) * scale;
       const limit = Math.sqrt((MAX_PIXELS * (sharp ? 3 : 1)) / (wide * tall));
       const k = Math.min(density, limit);
       const w = Math.max(1, Math.round(wide * k));
@@ -104,9 +111,10 @@ export default function Chrome({
       if (delta < 200 && ++frames > 8) {
         spent += delta;
         if (frames === 38) {
-          const average = spent / 30;
-          if (average > STOP && scale < 0.55) return giveUp();
-          if (average > SLOW && scale >= 0.55) scale *= 0.75;
+          const gap = spent / 30;
+          if (gap > STOP && scale < 0.55) return giveUp();
+          if (gap > SLOW && scale >= 0.55) scale *= 0.75;
+          else if (gap < FAST && scale < 1) scale = Math.min(1, scale / 0.75);
           frames = 8;
           spent = 0;
         }
@@ -134,7 +142,7 @@ export default function Chrome({
       } else {
         pose.amp = pose.ripple = 0;
         last = 0;
-        paint(scale === 1);
+        paint(true);
       }
     };
 
@@ -171,7 +179,7 @@ export default function Chrome({
     };
     const onScroll = () => visible && aim();
     const onResize = () => {
-      if (visible && program && !frame) paint(scale === 1);
+      if (visible && program && !frame) paint(true);
     };
 
     const load = async () => {
@@ -227,7 +235,7 @@ export default function Chrome({
       ref={boxRef}
       aria-hidden="true"
       data-live={live || undefined}
-      className={`pointer-events-none select-none ${className}`}
+      className={`pointer-events-none relative select-none ${className}`}
       style={{ aspectRatio: `${width} / ${height}` }}
     >
       <Image

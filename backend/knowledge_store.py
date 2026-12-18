@@ -35,12 +35,15 @@ PROJECT_ALIASES = {
     "texttosql": "texttosql",
     "text to sql": "texttosql",
     "text-to-sql": "texttosql",
-    # The first version must be asked for by name; plain "jarvis" means JARVIS-MAN.
+    "talisman": "talisman-agent",
+    # JARVIS-MAN became Talisman Agent. The first JARVIS must be asked for by name; plain "jarvis" means Talisman.
     "jarvis voice assistant": "jarvis",
     "first jarvis": "jarvis",
     "old jarvis": "jarvis",
-    "jarvis": "jarvis-man",
-    "finger mouse": "jarvis-man",
+    "jarvis man": "talisman-agent",
+    "jarvis-man": "talisman-agent",
+    "jarvis": "talisman-agent",
+    "finger mouse": "talisman-agent",
     "vision agent": "livekit-vision-agent",
     "agent chatbot": "autonomous-agent-system",
     "langchain documentation": "rag-agent",
@@ -102,6 +105,13 @@ def as_text(value: Any) -> str:
     if isinstance(value, list):
         return " ".join(str(item) for item in value)
     return "" if value is None else str(value)
+
+
+def release_text(release: Dict[str, Any]) -> str:
+    """A public release, for example: version 0.3.0, 2026-12-18, Windows 10 and 11, Free."""
+    parts = [f"version {release['version']}" if release.get("version") else ""]
+    parts += [str(release[k]) for k in ("date", "platform", "price") if release.get(k)]
+    return ", ".join(p for p in parts if p)
 
 
 def case_study_text(section: Dict[str, Any]) -> str:
@@ -298,7 +308,9 @@ class KnowledgeStore:
             techs = ", ".join(proj.get("technologies") or [])
             body = (
                 f"{proj.get('name')} — {proj.get('one_line')}\n"
-                f"Status: {proj.get('status')} | Claim status: {proj.get('claim_status')}\n"
+                + (f"Formerly: {proj['formerly']}\n" if proj.get("formerly") else "")
+                + (f"Release: {release_text(proj['release'])}\n" if proj.get("release") else "")
+                + f"Status: {proj.get('status')} | Claim status: {proj.get('claim_status')}\n"
                 f"Problem: {proj.get('problem')}\nGoal: {proj.get('goal')}\n"
                 f"Nabil's contribution: {proj.get('nabil_contribution')}\n"
                 f"Architecture: {proj.get('architecture')}\n"
@@ -314,7 +326,9 @@ class KnowledgeStore:
                 "source_url": proj.get("github") or proj.get("demo") or "",
                 "technology": techs[:200],
             })
-            for section in ("problem", "architecture", "nabil_contribution", "limitations"):
+            for section in ("problem", "architecture", "nabil_contribution", "features", "memory", "limitations"):
+                if not proj.get(section):
+                    continue
                 add(proj["id"], "project", section, as_text(proj.get(section)), {
                     "claim_status": proj.get("claim_status", "UNVERIFIED"),
                     "confidence": proj.get("confidence", "medium"),
@@ -329,6 +343,8 @@ class KnowledgeStore:
                 "source_url": proj.get("github") or "",
             }
             add(study["project"], "project", "case study: abstract", f"{study['title']}. {study['abstract']}", extra)
+            if study.get("summary"):
+                add(study["project"], "project", "case study: summary", study["summary"].replace("**", ""), extra)
             for section in study["sections"]:
                 add(study["project"], "project", f"case study: {section['heading'].lower()}",
                     f"{proj.get('name')}, {section['heading']}. {case_study_text(section)}", extra)
@@ -746,10 +762,17 @@ class KnowledgeStore:
             ("What Nabil built", proj.get("nabil_contribution")),
             ("Technologies", ", ".join(proj.get("technologies") or [])),
             ("Results", proj.get("results")),
+            ("Features", proj.get("features")),
             ("Limitations", proj.get("limitations")),
             ("GitHub", proj.get("github")),
             ("Demo", proj.get("demo")),
         ]
+        if proj.get("release"):
+            rows.insert(1, ("Release", release_text(proj["release"])))
+        if proj.get("formerly"):
+            rows.insert(0, ("Formerly", proj["formerly"]))
+        if proj.get("download"):
+            rows.append(("Download", proj["download"]))
         lines = [f"{proj.get('name')}: {proj.get('one_line')}"]
         for label, value in rows:
             text = as_text(value).strip()

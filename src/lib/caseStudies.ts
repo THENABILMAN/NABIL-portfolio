@@ -19,6 +19,8 @@ export interface CaseStudy {
   object: ChromeObject;
   title: string;
   finding: string;
+  /** Plain-language summary for the home page. **Text like this** is a key idea. */
+  summary: string;
   abstract: string;
   facts: { value: string; label: string }[];
   sections: { heading: string; blocks: Block[] }[];
@@ -26,7 +28,10 @@ export interface CaseStudy {
   project: Project;
 }
 
-const ORDER = ["chikitsync", "texttosql", "jarvis-man"];
+/** Shrinks a giant name sized for ten letters, so a longer one still fits the width. */
+export const fit = (vw: number, name: string) => +((vw * 10) / Math.max(10, name.length)).toFixed(2);
+
+const ORDER = ["talisman", "chikitsync", "texttosql"];
 
 export const studies: CaseStudy[] = ORDER.map((slug) => {
   const study = caseStudies.find((s) => s.slug === slug);

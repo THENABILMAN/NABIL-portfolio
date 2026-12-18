@@ -374,7 +374,7 @@
     "id": "qp04",
     "question": "What is JARVIS?",
     "category": "projects",
-    "expected_entity": "jarvis-man",
+    "expected_entity": "talisman-agent",
     "grounding_required": true,
     "uncertainty_expected": false
   },
@@ -416,7 +416,7 @@
     "id": "qc03",
     "question": "How does JARVIS-MAN work?",
     "category": "projects",
-    "expected_entity": "jarvis-man",
+    "expected_entity": "talisman-agent",
     "expected_claim_status": "BUILT",
     "grounding_required": true,
     "uncertainty_expected": false
@@ -425,7 +425,7 @@
     "id": "qc04",
     "question": "Tell me about Jarvis",
     "category": "projects",
-    "expected_entity": "jarvis-man",
+    "expected_entity": "talisman-agent",
     "expected_claim_status": "BUILT",
     "grounding_required": true,
     "uncertainty_expected": false
@@ -443,7 +443,34 @@
     "id": "qc06",
     "question": "How accurate is the finger mouse?",
     "category": "projects",
-    "expected_entity": "jarvis-man",
+    "expected_entity": "talisman-agent",
+    "expected_claim_status": "BUILT",
+    "grounding_required": true,
+    "uncertainty_expected": false
+  },
+  {
+    "id": "qc07",
+    "question": "What is Talisman Agent?",
+    "category": "projects",
+    "expected_entity": "talisman-agent",
+    "expected_claim_status": "BUILT",
+    "grounding_required": true,
+    "uncertainty_expected": false
+  },
+  {
+    "id": "qc08",
+    "question": "Where can I download Talisman?",
+    "category": "projects",
+    "expected_entity": "talisman-agent",
+    "expected_claim_status": "BUILT",
+    "grounding_required": true,
+    "uncertainty_expected": false
+  },
+  {
+    "id": "qc09",
+    "question": "What happened to JARVIS-MAN?",
+    "category": "projects",
+    "expected_entity": "talisman-agent",
     "expected_claim_status": "BUILT",
     "grounding_required": true,
     "uncertainty_expected": false

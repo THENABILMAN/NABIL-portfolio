@@ -53,8 +53,12 @@ export default function Navbar() {
       }`}
     >
       <div className="wrap flex h-16 items-center justify-between lg:h-[72px]">
-        <Link href="/" aria-label="Nabil, home" className="-mx-2 px-2 py-3 font-display text-[19px] font-bold tracking-[-0.02em]">
-          Nabil
+        <Link
+          href="/"
+          aria-label="Mohammad Ali Nabil, home"
+          className="-mx-2 whitespace-nowrap px-2 py-3 font-display text-[17px] font-bold tracking-[-0.02em] sm:text-[19px]"
+        >
+          Mohammad Ali Nabil
         </Link>
         <nav aria-label="Primary" className="hidden items-center gap-1 lg:flex">
           {LINKS.map((link) => (

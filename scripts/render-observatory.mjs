@@ -37,6 +37,14 @@ const jobs = [
       star: [STAR.x / 100, (STAR.y * vw) / height], base: [shape.x * vw, shape.y * vw], unit: shape.unit * vw,
     };
   }),
+  // The telescope's tube on its own, the same size as its scene, so the page can tilt it.
+  ...SHAPES.map((shape) => {
+    const width = Math.max(...shape.widths), vw = width / 100, height = Math.round(shape.height * vw);
+    return {
+      name: `${shape.name}-scope`, group: shape.name, mode: 3, width, height, samples: 4, widths: shape.widths, quality: 82,
+      star: [STAR.x / 100, (STAR.y * vw) / height], base: [shape.x * vw, shape.y * vw], unit: shape.unit * vw,
+    };
+  }),
 ].filter((job) => !only.length || only.includes(job.group));
 
 /** Runs in the browser. Draws in tiles, so no single draw call holds the GPU for long. */
@@ -106,7 +114,7 @@ try {
     await page.close();
     const png = Buffer.from(url.split(",")[1], "base64");
     for (const width of job.widths) {
-      const file = job.mode === 1 ? `${job.name}-${width}.webp` : `${job.name}.webp`;
+      const file = job.mode === 1 || job.mode === 3 ? `${job.name}-${width}.webp` : `${job.name}.webp`;
       const info = await sharp(png).resize({ width }).webp({ quality: job.quality, alphaQuality: 90, effort: 6 }).toFile(path.join(out, file));
       console.log(`${file} ${info.width}x${info.height} ${Math.round(info.size / 1024)} KB`);
     }

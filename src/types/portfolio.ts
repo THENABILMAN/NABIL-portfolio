@@ -53,6 +53,9 @@ export interface Project {
   techStack: string[];
   githubUrl?: string;
   demoUrl?: string;
+  /** Where to get an installable build. */
+  downloadUrl?: string;
+  release?: string;
   highlights: string[];
   pipelineFlow?: string[];
   goal: string;

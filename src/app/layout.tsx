@@ -18,7 +18,7 @@ const paper = STIX_Two_Text({ subsets: ["latin"], style: ["normal", "italic"], v
 
 const title = "Mohammad Ali Nabil, AI engineer in Dhaka";
 const description =
-  "Three systems written up as case studies: Chikitsync, TEXTtoSQL and JARVIS-MAN. Retrieval, local models, voice agents and Python backends.";
+  "Talisman Agent, a voice assistant for Windows that runs on your PC, and two more systems written up as case studies: Chikitsync and TEXTtoSQL. Voice agents, local models, retrieval and Python backends.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),

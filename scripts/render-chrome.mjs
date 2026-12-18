@@ -39,7 +39,7 @@ try {
   const page = await browser.newPage();
   page.on("pageerror", (error) => console.error(String(error)));
   await page.goto(`http://127.0.0.1:${server.address().port}/`);
-  for (const object of ["cross", "usb", "wave", "voice"]) {
+  for (const object of ["orbit", "helix", "usb", "voice"]) {
     const url = await page.evaluate(async (name) => {
       const { ChromeRenderer } = await import("/renderer.js");
       window.renderer ??= new ChromeRenderer(true);

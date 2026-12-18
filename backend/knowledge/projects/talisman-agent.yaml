@@ -1,0 +1,108 @@
+id: talisman-agent
+name: Talisman Agent
+formerly: JARVIS-MAN
+type: project
+status: active_development
+claim_status: BUILT
+confidence: high
+one_line: Voice assistant for Windows that hears and speaks on your own PC, asks before anything risky, and is a free
+  download.
+problem: Many voice assistants send your voice to a server, and an assistant that controls a computer can take a risky
+  action, or claim one it never took, without asking.
+goal: Talk to a Windows PC like a person and have it do the task, with speech handled on the PC and the user setting what
+  it may do alone.
+nabil_contribution: Built Talisman Agent, the updated version of JARVIS-MAN, as an installable Windows app. It hears with
+  Whisper and speaks with Kokoro on the user's PC, and its brain is either a local Qwen3-VL 4B model through Ollama or
+  an online model through an API key. The brain picks from about 30 tools for apps, websites, typing, files, timers,
+  system controls, memory and Blender. A rule file checked in code decides allow, ask or deny before any tool runs, so
+  shutting down, buying, sending and deleting always wait for the user's yes. Memory lives in one SQLite file on the PC,
+  learns facts in the background when the user is quiet, and recalls them by meaning with bge-small embeddings. A finger
+  mouse uses MediaPipe and a gesture network trained from scratch in NumPy. The desktop app is built with Tauri 2, ships
+  with an NSIS installer and updates itself from signed GitHub releases.
+architecture: Microphone → Silero VAD → Whisper small.en → memory adds context → local or online model → permission
+  check → tool, or Kokoro speech. The voice pipeline runs inside LiveKit Agents with a local LiveKit server. A FastAPI
+  backend sits behind a Tauri 2 desktop app shown with WebView2. Kokoro starts speaking before the whole reply is
+  ready.
+technologies:
+- Python
+- LiveKit Agents
+- faster-whisper
+- Silero VAD
+- Kokoro TTS (ONNX)
+- Ollama (Qwen3-VL 4B)
+- LM Studio
+- Groq, Gemini, OpenAI, Claude, DeepSeek and OpenRouter APIs
+- SQLite
+- bge-small embeddings (ONNX Runtime)
+- MediaPipe
+- NumPy
+- Playwright
+- FastAPI
+- Tauri 2 (Rust)
+- TypeScript
+- Vite
+- MCP
+data_flow: Voice or camera → model → tool call → permission check → action → spoken reply
+features:
+- Speech to text with Whisper small.en on the graphics card, and speech with Kokoro, both on the user's PC.
+- Brain choice of a local model through Ollama or LM Studio, or an API key for Groq, Gemini, OpenAI, Claude, DeepSeek or
+  OpenRouter. Groq and Gemini keys are free.
+- About 30 tools, including opening and closing apps, websites, search, YouTube, clicking, typing, reading a page,
+  finding files, volume, brightness, media keys, timers, lock and sleep, memory and Blender.
+- Permission rules set by the user. Each kind of action is allowed, asked about with an approval card, or denied, and the
+  check runs in code.
+- Camera and pasted photos, so the model can see. "What is this?" or "click here" looks where the mouse or finger points.
+- A finger mouse. Point moves the cursor, a pinch clicks and two fingers scroll.
+- Its own Edge window driven by Playwright. It never types into password or card fields.
+- With a large online model it plans and works through up to 40 steps. In Blender it builds a scene step by step, checks
+  for problems such as a missing camera or floating objects, fixes them and renders a video.
+- Plugins. MCP servers add tools and skills add know-how without code changes.
+memory: Everything is stored in memory.db, one SQLite file on the PC. It keeps conversations word for word, short facts
+  about the user and a profile summary. After about 12 seconds of quiet it rereads the latest conversation and saves
+  lasting facts, updating a similar fact instead of duplicating it, and stops learning the moment the user speaks. It
+  rewrites the profile from the facts now and then, and discards a new profile that misses too many important facts.
+  Each fact has a bge-small vector, made in about 4 ms on the processor, and the 3 facts closest in meaning to a message
+  are passed to the model with the profile. The user can say "remember that", "forget about" a topic, ask what it knows,
+  or pause memory.
+decisions:
+- The permission check is in code, so the model cannot talk its way past it.
+- Speech recognition and speech run on the PC, so nothing the user says goes to a speech company.
+- Passwords and card numbers are never typed by the assistant.
+- A forgotten topic is not learned again.
+challenges: Not documented
+solutions: Not documented
+results: The gesture network was measured in JARVIS-MAN. On 3 recordings of 1 person, each left out of training in turn,
+  it recognised 87.4% of gestures against 59.2% for hand-written rules, and caught 74 of 90 left clicks against 12. With
+  HaGRIDv2 added to training, it recognised 98.9% of five gestures in posed photos of 1,263 people it had never seen.
+benchmarks:
+- jarvis-man-gestures
+- jarvis-man-hagrid
+release:
+  version: 0.3.0
+  date: "2026-12-18"
+  platform: Windows 10 and 11
+  price: Free
+limitations:
+- Windows only.
+- The installer is not code-signed yet, so Windows SmartScreen warns before it runs.
+- Setup downloads about 1.5 GB of Python and libraries and about 340 MB of models.
+- The source code is not public. Only the releases are.
+- Taps and clicks have been tested on one person only, and the test on other people uses posed photos.
+- Websites, web searches and online models use the internet.
+future_improvements: Not documented
+github: https://github.com/THENABILMAN/talisman-releases
+demo: https://talisman-agent-omega.vercel.app/
+download: https://talisman-agent-omega.vercel.app/
+evidence:
+- type: website
+  source: https://talisman-agent-omega.vercel.app/
+  description: Download page, read 2026-12-18. Version 0.3.0, free, Windows 10 and 11.
+- type: github
+  source: https://github.com/THENABILMAN/talisman-releases
+  description: Public releases. Talisman Agent 0.3.0 published 2026-12-18.
+- type: personal_statement
+  source: Nabil
+  description: Description of how Talisman Agent works and what it is built with, given 2026-12-18.
+- type: github
+  source: THENABILMAN/JARVIS-MAN
+  description: Repository of the earlier version, read 2026-12-16. Not public on 2026-12-18.

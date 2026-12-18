@@ -10,18 +10,18 @@ import type {
 type CanonicalProject = (typeof canonical.projects)[number];
 
 /** Resume order; projects not listed keep their place after these. */
-const SHOWCASE_ORDER = ["medimatch-ai", "texttosql", "jarvis-man", "fitman", "jarvis", "rag-agent"];
+const SHOWCASE_ORDER = ["talisman-agent", "medimatch-ai", "texttosql", "fitman", "jarvis", "rag-agent"];
 const rank = (id: string) => (SHOWCASE_ORDER.indexOf(id) + 1 || SHOWCASE_ORDER.length + 1);
 
 /** The three projects with a case study. Everything else is shown as learning work. */
-const FLAGSHIPS = new Set(["medimatch-ai", "texttosql", "jarvis-man"]);
+const FLAGSHIPS = new Set(["talisman-agent", "medimatch-ai", "texttosql"]);
 
 const HIDDEN_FROM_SHOWCASE = new Set(["portfolio-digital-twin"]);
 
 const CATEGORY: Record<string, { label: string; key: ProjectCategoryKey }> = {
   "medimatch-ai": { label: "Full-Stack & Agents", key: "fullstack" },
   texttosql: { label: "Agentic & NLP", key: "agentic" },
-  "jarvis-man": { label: "Voice & Real-Time", key: "voice" },
+  "talisman-agent": { label: "Voice & Real-Time", key: "voice" },
   jarvis: { label: "Voice & Real-Time", key: "voice" },
   "livekit-vision-agent": { label: "Computer Vision", key: "vision" },
   fitman: { label: "Full-Stack & Multi-Agent", key: "fullstack" },
@@ -42,6 +42,11 @@ function asText(value: unknown): string {
 
 function optionalUrl(value: unknown): string | undefined {
   return typeof value === "string" && value.startsWith("http") ? value : undefined;
+}
+
+/** "Version 0.3.0 · Free · Windows 10 and 11" */
+function releaseLine(release: { version?: string; price?: string; platform?: string }): string {
+  return [release.version && `Version ${release.version}`, release.price, release.platform].filter(Boolean).join(" · ");
 }
 
 function statusDisplay(status: string): { label: string; type: Project["statusType"] } {
@@ -91,6 +96,8 @@ function mapProject(p: CanonicalProject): Project {
     techStack: p.technologies ?? [],
     githubUrl: optionalUrl(p.github),
     demoUrl: optionalUrl(p.demo),
+    downloadUrl: "download" in p ? optionalUrl(p.download) : undefined,
+    release: "release" in p && p.release ? releaseLine(p.release) : undefined,
     highlights: [
       ...asText(p.nabil_contribution)
         .split(/(?<=\.)\s+/)

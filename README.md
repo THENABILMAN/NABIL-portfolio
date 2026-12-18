@@ -46,9 +46,9 @@ This is a retrieval-grounded service, not a multi-agent system. LangGraph appear
 
 | Project | Status | Link |
 | :--- | :--- | :--- |
+| [Talisman Agent](https://thenabilman.vercel.app/work/talisman): voice assistant for Windows that runs on your PC (formerly JARVIS-MAN) | In development, v0.3.0 released | [Download](https://talisman-agent-omega.vercel.app/) |
 | [Chikitsync](https://thenabilman.vercel.app/work/chikitsync): symptoms to a doctor's serial number | In development | [Repo](https://github.com/THENABILMAN/MEDIMATCH-AI) |
 | [TEXTtoSQL](https://thenabilman.vercel.app/work/texttosql): offline SQL lab on a pendrive | Experimental | [Repo](https://github.com/THENABILMAN/TEXTtoSQL) |
-| [JARVIS-MAN](https://thenabilman.vercel.app/work/jarvis-man): local voice and vision assistant | In development | [Repo](https://github.com/THENABILMAN/JARVIS-MAN) |
 | FITMAN: AI fitness and nutrition coaching platform | Active development | [Demo](https://fitmanver.vercel.app/) |
 | AI Resume Analyzer & Matcher | Completed | [Repo](https://github.com/THENABILMAN/THENABILMAN_AI_Resume-Analyzer) |
 | Real-Time AI Voice Agent | Completed | [Repo](https://github.com/THENABILMAN/THENABILMAN_AI_Voice_Agent) |

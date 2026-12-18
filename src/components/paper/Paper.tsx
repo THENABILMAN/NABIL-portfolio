@@ -3,7 +3,7 @@ import { ArrowRight } from "lucide-react";
 import Chrome from "@/components/chrome/Chrome";
 import { Bars, Flow, Gallery, Picture, Table } from "@/components/paper/Figures";
 import { education, personalInfo } from "@/lib/canonical";
-import type { Block, CaseStudy } from "@/lib/caseStudies";
+import { fit, type Block, type CaseStudy } from "@/lib/caseStudies";
 
 const anchor = (heading: string) => heading.toLowerCase().replace(/[^a-z0-9]+/g, "-");
 
@@ -73,7 +73,8 @@ export default function Paper({ study, next }: { study: CaseStudy; next: CaseStu
       <header className="relative">
         <p
           aria-hidden="true"
-          className="select-none whitespace-nowrap pl-[2vw] pt-24 font-display text-[12.4vw] font-extrabold leading-[0.9] tracking-[-0.045em] text-red lg:pt-28"
+          style={{ fontSize: `${fit(12.4, project.title)}vw` }}
+          className="select-none whitespace-nowrap pl-[2vw] pt-24 font-display font-extrabold leading-[0.9] tracking-[-0.045em] text-red lg:pt-28"
         >
           {project.title}
         </p>
@@ -102,9 +103,18 @@ export default function Paper({ study, next }: { study: CaseStudy; next: CaseStu
           </h2>
           <div className="mt-4 lg:mt-0">
             <p className="max-w-[68ch] font-serif text-[20px] leading-[1.55] sm:text-[22px]">{study.abstract}</p>
-            <a href={project.githubUrl} target="_blank" rel="noopener noreferrer" className="btn-dark mt-8">
-              View the code<span className="sr-only"> on GitHub, opens in a new tab</span>
-            </a>
+            {project.downloadUrl ? (
+              <div className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-3">
+                <a href={project.downloadUrl} target="_blank" rel="noopener noreferrer" className="btn-dark">
+                  Download for Windows<span className="sr-only">, opens in a new tab</span>
+                </a>
+                {project.release && <span className="text-[16px] text-ink-2">{project.release}</span>}
+              </div>
+            ) : (
+              <a href={project.githubUrl} target="_blank" rel="noopener noreferrer" className="btn-dark mt-8">
+                View the code<span className="sr-only"> on GitHub, opens in a new tab</span>
+              </a>
+            )}
           </div>
         </section>
 

@@ -70,7 +70,7 @@ def test_medimatch_is_not_production():
 
 def test_case_studies_belong_to_real_projects_and_are_searchable():
     store = KnowledgeStore()
-    assert {s["slug"] for s in store.case_studies} == {"chikitsync", "texttosql", "jarvis-man"}
+    assert {s["slug"] for s in store.case_studies} == {"talisman", "chikitsync", "texttosql"}
     for study in store.case_studies:
         project = store.project_by_id(study["project"])
         assert project and project["github"], study["slug"]
@@ -81,7 +81,7 @@ def test_case_studies_belong_to_real_projects_and_are_searchable():
                 for row in block.get("table", {}).get("rows", []):
                     assert len(row) == len(block["table"]["head"]) and all(isinstance(c, str) for c in row), row
     hits = store.lexical_search("back-propagation Adam NumPy gesture network")
-    assert hits and hits[0]["metadata"]["entity_id"] == "jarvis-man"
+    assert hits and hits[0]["metadata"]["entity_id"] == "talisman-agent"
 
 
 def test_fitman_does_not_claim_langgraph():
