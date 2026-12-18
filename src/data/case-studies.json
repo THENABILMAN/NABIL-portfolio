@@ -913,6 +913,51 @@
             "p": "All three click recordings are of one person. The wider test uses posed photos, so it cannot say how well strangers will tap. I also tuned the rules and the training while looking at these recordings, so only new ones would be a fully independent test. There is no measure yet of how often the assistant completes a task."
           }
         ]
+      },
+      {
+        "heading": "Screenshots",
+        "blocks": [
+          {
+            "p": "These are the screens of the Windows app, version 0.3.0. Select a screenshot to open it at full size."
+          },
+          {
+            "gallery": {
+              "caption": "The four pages of the app. The talking orb and the Mic, Camera and Finger mouse buttons stay on the left.",
+              "images": [
+                {
+                  "src": "/work/talisman/ready.webp",
+                  "width": 1818,
+                  "height": 1134,
+                  "caption": "Before starting, with the voice, camera and memory kept on the PC"
+                },
+                {
+                  "src": "/work/talisman/live.webp",
+                  "width": 1818,
+                  "height": 1128,
+                  "caption": "Live log: each request, the tool it called and the reply, with reply time and memory use"
+                },
+                {
+                  "src": "/work/talisman/rules.webp",
+                  "width": 1818,
+                  "height": 1128,
+                  "caption": "The rule file: deny, ask or allow, one rule per line, with the list of tools"
+                },
+                {
+                  "src": "/work/talisman/models.webp",
+                  "width": 1818,
+                  "height": 1002,
+                  "caption": "Choosing the brain: models on the PC through Ollama or LM Studio, or online with your own key"
+                },
+                {
+                  "src": "/work/talisman/plugins.webp",
+                  "width": 1818,
+                  "height": 1134,
+                  "caption": "Plugins: MCP servers that add tools, and skills that are only read"
+                }
+              ]
+            }
+          }
+        ]
       }
     ],
     "references": [
