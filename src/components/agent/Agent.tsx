@@ -2,7 +2,7 @@
 
 import { Fragment, useEffect, useRef, useState } from "react";
 import Chrome from "@/components/chrome/Chrome";
-import { queryDigitalTwin } from "@/lib/api";
+import { queryDigitalTwin, TooManyQuestions } from "@/lib/api";
 import type { ChatTurn, TwinResponse } from "@/types/portfolio";
 
 const QUESTIONS = [
@@ -17,7 +17,7 @@ const QUESTIONS = [
 interface Turn {
   id: number;
   question: string;
-  state: "answering" | "done" | "failed";
+  state: "answering" | "done" | "failed" | "busy";
   answer: string;
   grounded: boolean;
   sources: TwinResponse["sources"];
@@ -51,22 +51,42 @@ function Sources({ turn }: { turn: Turn }) {
   );
 }
 
+/** Web and email addresses in an answer become links. A full stop after one is not part of it. */
+function Linked({ text }: { text: string }) {
+  return text.split(/(https?:\/\/[^\s<>()]*[^\s<>().,;:!?]|[\w.+-]+@[\w-]+\.[\w.-]*\w|\/resume\.pdf)/g).map((part, i) => {
+    if (i % 2 === 0) return part;
+    const web = part.startsWith("http");
+    const href = web || part.startsWith("/") ? part : `mailto:${part}`;
+    return (
+      <a key={i} href={href} className="link break-words" {...(web && { target: "_blank", rel: "noopener noreferrer" })}>
+        {part}
+      </a>
+    );
+  });
+}
+
 /** Project answers arrive as "Label: text" lines, so the labels are set apart. */
 function Lines({ text }: { text: string }) {
-  return text.split("\n").map((line, i) => {
-    const label = line.match(/^(Status|Problem|Architecture|What Nabil built|Technologies|Results|Limitations|GitHub|Demo): /)?.[0];
+  // The model is asked for plain text, but sometimes bolds a word anyway.
+  return text.replaceAll("**", "").split("\n").map((line, i) => {
+    const label = line.match(/^(Formerly|Status|Release|What it does|Problem|Architecture|What Nabil built|Technologies|Results|Limitations|GitHub|Demo|Download): /)?.[0];
     return (
       <Fragment key={i}>
         {i > 0 && "\n"}
         {label && <strong className="mt-3 block text-[16px] font-semibold">{label.slice(0, -2)}</strong>}
-        {label ? line.slice(label.length) : line}
+        <Linked text={label ? line.slice(label.length) : line} />
       </Fragment>
     );
   });
 }
 
 function Answer({ turn }: { turn: Turn }) {
-  const text = turn.state === "failed" ? "The agent could not be reached. Try again in a minute." : turn.answer;
+  const text =
+    turn.state === "failed"
+      ? "The agent could not be reached. Try again in a minute."
+      : turn.state === "busy"
+        ? "That's a lot of questions at once. Wait a minute, then ask again."
+        : turn.answer;
   return (
     <div className="grid grid-cols-1 gap-x-8 gap-y-6 lg:grid-cols-12">
       <h3 className="h3 break-words lg:col-span-4">{turn.question}</h3>
@@ -124,8 +144,8 @@ export default function Agent() {
       // An outage is not a refusal, so it must not read as "not in the knowledge base".
       if (result.model === "unavailable") throw new Error("The backend is down");
       update(() => ({ state: "done", answer: result.answer, grounded: result.grounded, sources: result.sources }));
-    } catch {
-      update(() => ({ state: "failed" }));
+    } catch (error) {
+      update(() => ({ state: error instanceof TooManyQuestions ? "busy" : "failed" }));
     }
   };
 

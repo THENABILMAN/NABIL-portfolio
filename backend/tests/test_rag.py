@@ -270,6 +270,95 @@ def test_project_question_without_a_model_says_so():
     assert "can't reach my language model" in result["answer"] and "Talisman Agent" in result["answer"]
 
 
+def test_specific_questions_on_every_topic_are_left_to_the_model():
+    store = KnowledgeStore()
+    for query in ("When will he graduate from NSU?", "How long was his internship?", "What did he build with FastAPI?",
+                  "How many years of Python experience does he have?", "Which project uses LangGraph?",
+                  "Which projects run offline?", "What model are you using?", "What projects use computer vision?"):
+        assert store.fast_resolve(query) is None, query
+    for query in ("What did Nabil do at The Data Island?", "Does Nabil use FastAPI?", "Does he know Java?",
+                  "What is Nabil studying?", "List Nabil's projects", "What are his skills?", "Tell me about Nabil",
+                  "What is his email?", "thanks", "What can you do?"):
+        assert store.fast_resolve(query), query
+
+
+def test_comparisons_see_every_project_named():
+    svc = RAGService(KnowledgeStore())
+    classification, chunks = asyncio.run(svc._retrieve_for("Compare Talisman and FITMAN"))
+    assert set(classification["projects"]) == {"talisman-agent", "fitman"}
+    prompt = svc._build_messages("q", chunks, None, classification)[0]["content"]
+    assert "Talisman Agent" in prompt and "nutrition coach" in prompt
+    packed = svc._pack_result("x", svc._with_background(classification, []), classification, "m", True)
+    assert {s["title"] for s in packed["sources"]} == {"Talisman Agent: overview", "FITMAN: overview"}
+
+
+def test_other_projects_are_not_cited_for_this_one():
+    svc = RAGService(KnowledgeStore())
+    _, chunks = asyncio.run(svc._retrieve_for("Does Talisman use FastAPI and memory?"))
+    assert chunks and all("alisman" in c["text"] or c["metadata"]["entity_id"] == "talisman-agent" for c in chunks)
+
+
+def test_broad_questions_get_the_profile_and_readable_sources():
+    svc = RAGService(KnowledgeStore())
+    chunks = svc._with_background({"intent": "open", "entity_id": None}, [])
+    assert "Open to AI engineering" in chunks[0]["text"] and "TEXTtoSQL" in chunks[0]["text"]
+    # Self-reported extras stay out: they are not part of the public profile.
+    assert "tutoring" not in chunks[0]["text"].lower() and "Predator" not in chunks[0]["text"]
+    packed = svc._pack_result("x", chunks * 3, {"intent": "open"}, "m", True)
+    assert [s["title"] for s in packed["sources"]] == ["Profile, projects and skills"]
+
+
+class StreamingClient:
+    """Streams one short answer, then can be switched off."""
+
+    calls = 0
+
+    def __init__(self, *args, **kwargs):
+        pass
+
+    async def __aenter__(self):
+        return self
+
+    async def __aexit__(self, *exc):
+        return False
+
+    def stream(self, *args, **kwargs):
+        type(self).calls += 1
+
+        class Response:
+            status_code = 200
+
+            async def __aenter__(self):
+                return self
+
+            async def __aexit__(self, *exc):
+                return False
+
+            async def aiter_lines(self):
+                yield 'data: {"choices": [{"delta": {"content": "A short answer."}}]}'
+                yield "data: [DONE]"
+
+        return Response()
+
+
+def test_streamed_answers_are_cached_but_not_with_history():
+    original = rag_service.httpx.AsyncClient
+    rag_service.httpx.AsyncClient = StreamingClient
+    config.OPENROUTER_API_KEY = "test"
+    try:
+        svc = RAGService(KnowledgeStore())
+        svc._vector_ready = lambda: False
+        for _ in range(2):
+            blob = "".join(collect_sse(svc.stream_response("How accurate is the finger mouse?")))
+            assert "A short answer." in blob and '"type": "done"' in blob
+        assert StreamingClient.calls == 1
+        collect_sse(svc.stream_response("Is it fast?", [{"role": "user", "content": "What is Talisman?"}]))
+        assert StreamingClient.calls == 2 and len(svc._cache) == 1
+    finally:
+        rag_service.httpx.AsyncClient = original
+        config.OPENROUTER_API_KEY = ""
+
+
 def test_project_answer_has_no_python_list_repr():
     answer = KnowledgeStore().fast_resolve("How does FITMAN work?").answer
     assert "['" not in answer

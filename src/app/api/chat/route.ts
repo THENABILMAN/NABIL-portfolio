@@ -2,13 +2,12 @@ import { NextRequest, NextResponse } from "next/server";
 import canonical from "@/data/canonical.json";
 import { backendUrl, clientIpHeaders } from "@/lib/backend";
 import { parseTwinResponse } from "@/lib/api";
-import type { ChatTurn, TwinResponse } from "@/types/portfolio";
+import { cleanHistory, MAX_MESSAGE_CHARS } from "@/lib/chatHistory";
+import type { TwinResponse } from "@/types/portfolio";
 
 export const maxDuration = 60;
 
 const BACKEND_TIMEOUT_MS = 50_000;
-const MAX_MESSAGE_CHARS = 4000;
-const MAX_TURN_CHARS = 2000;
 
 function backendUnavailable(): TwinResponse {
   return {
@@ -47,17 +46,6 @@ function localFastPath(message: string): TwinResponse | null {
     entity: { type: "person", id: "person-nabil" },
     model: "canonical-fast-path",
   };
-}
-
-function cleanHistory(value: unknown): ChatTurn[] {
-  if (!Array.isArray(value)) return [];
-  return value
-    .filter(
-      (turn): turn is ChatTurn =>
-        (turn?.role === "user" || turn?.role === "assistant") && typeof turn?.content === "string"
-    )
-    .slice(-4)
-    .map((turn) => ({ role: turn.role, content: turn.content.slice(0, MAX_TURN_CHARS) }));
 }
 
 export async function POST(req: NextRequest) {

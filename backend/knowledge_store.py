@@ -96,6 +96,23 @@ OVERVIEW_WORDS = set(
 # With one of these, and nothing else beyond the words above, it asks for a link.
 LINK_WORDS = {"download", "install", "get", "try", "demo", "link", "url", "website", "github", "repo", "repository"}
 LINK_FILLER = {"where", "i", "find", "there", "have", "has", "from", "page"}
+# The same idea for the other prepared answers: any word outside these makes the question a specific one.
+PLAIN_WORDS = {
+    "skill": set("know knows use uses used using expert experience experienced familiar good skill skills skilled with "
+                 "have has any worked".split()),
+    "experience": set("data island intern interned internship worked role job experience at during where company with "
+                      "as".split()),
+    "education": set("education university nsu north south degree studying studies study undergrad undergraduate at "
+                     "where which background student currently now".split()),
+    "projects_list": set("projects built build has have featured systems all some list which".split()),
+    "skills_list": set("skills skill tech stack technologies technical actually use uses used has have all list know "
+                       "knows".split()),
+    "foundations": set("expert studied study know knows good has learned learnt understand linear algebra calculus "
+                       "probability statistics math mathematics machine learning ml deep neural network networks "
+                       "foundations backpropagation".split()),
+    "portfolio_system": set("portfolio digital twin rag chatbot bot site built".split()),
+}
+SECTION_TITLES = {"nabil_contribution": "what Nabil built", "identity": "profile", "statement": "recorded claim"}
 
 
 def normalize_query(query: str) -> str:
@@ -263,7 +280,11 @@ class KnowledgeStore:
             text = (text or "").strip()
             if len(text) < 20:
                 return
+            named = self.entities.get(entity_id) or {}
+            name = named.get("name") or named.get("company") or named.get("institution")
+            label = SECTION_TITLES.get(section, section.replace("case study: ", "case study, "))
             meta = {
+                "title": extra.get("title") or (f"{name}: {label}" if name else label.capitalize()),
                 "entity_id": entity_id,
                 "entity_type": entity_type,
                 "section": section,
@@ -351,7 +372,7 @@ class KnowledgeStore:
             extra = {
                 "claim_status": proj.get("claim_status", "UNVERIFIED"),
                 "confidence": proj.get("confidence", "medium"),
-                "source_url": proj.get("github") or "",
+                "source_url": f"/work/{study['slug']}",
             }
             add(study["project"], "project", "case study: abstract", f"{study['title']}. {study['abstract']}", extra)
             if study.get("summary"):
@@ -378,7 +399,8 @@ class KnowledgeStore:
                 f"Project {b.get('project')}: {b.get('metric')}={b.get('value')}{b.get('unit')} "
                 f"for {b.get('input')}. Method: {b.get('method')}. Reproducible: {b.get('reproducible')}. "
                 f"{b.get('notes')}",
-                {"claim_status": b.get("status", "EXPERIMENTAL"), "confidence": "low"})
+                {"claim_status": b.get("status", "EXPERIMENTAL"), "confidence": "low",
+                 "title": f"{(self.project_by_id(b.get('project') or '') or {}).get('name', 'Project')}: measurement"})
 
         for c in self.claims:
             add(c["id"], "claim", "statement",
@@ -434,8 +456,10 @@ class KnowledgeStore:
             return {"intent": "identity", "entity_type": "person", "entity_id": "person-nabil"}
 
         # Before the contact check: "resume" in "resume analyzer" is a project, not a CV.
+        # "Computer vision" is a skill, not the vision project.
+        named = q.replace("computer vision", " ")
         for alias, pid in PROJECT_ALIASES.items():
-            if has_term(q, alias):
+            if has_term(named, alias):
                 return {"intent": "project", "entity_type": "project", "entity_id": pid}
 
         if re.search(r"\b(contact|email|phone|linkedin|github|resume|cv)\b", q):
@@ -449,7 +473,7 @@ class KnowledgeStore:
             return {"intent": "education", "entity_type": "education", "entity_id": "nsu-cse"}
         if re.search(r"\b(philosophy|first principles|how he learns)\b", q):
             return {"intent": "philosophy", "entity_type": "philosophy", "entity_id": "philosophy"}
-        if re.search(r"\b(this portfolio|digital twin|portfolio (ai|agent|rag)|how does (the )?portfolio)\b", q):
+        if re.search(r"\b(this portfolio|digital twin|portfolio (ai|agent|rag)|how does (the )?portfolio|this (chatbot|bot|agent|assistant|site|website)|(what|which) (\w+ )?model (are|do) you)\b", q):
             return {"intent": "portfolio_system", "entity_type": "portfolio_system", "entity_id": "portfolio-digital-twin"}
         if re.search(r"\b(projects|what has he built|featured systems)\b", q):
             return {"intent": "projects_list", "entity_type": "project", "entity_id": None}
@@ -512,7 +536,7 @@ class KnowledgeStore:
 
         if re.search(r"^(hi|hello|hey|sup|yo|howdy|hola|greetings|good morning|good afternoon|good evening|hi there)$", q):
             return FastAnswer(
-                answer=person.get("agent_identity", "") + " Ask about his projects, The Data Island internship, education, or this portfolio RAG system.",
+                answer=person.get("agent_identity", "").strip() + " Ask about his projects, The Data Island internship, education, or this portfolio RAG system.",
                 entity_type="person",
                 entity_id="person-nabil",
                 claims=[],
@@ -527,11 +551,21 @@ class KnowledgeStore:
                 confidence="HIGH",
             )
 
+        if re.search(r"^(hi|hello|hey) (there|again|nabil)$|^(what can (you do|i ask( you)?)|help)$", q):
+            return self.fast_resolve("hello")
+
+        if re.search(r"^(ok |okay |great |cool |nice |no )?(thanks|thank you|thx|ty)( so much| a lot)?$", q):
+            return FastAnswer(answer="You're welcome. Ask me anything else about Nabil's work.", entity_type=None,
+                              entity_id=None, claims=[], sources=[], confidence="HIGH")
+
+        if not self.is_plain_question(q, classification):
+            return None
+
         if classification["intent"] == "identity":
             edu = self.education
             return FastAnswer(
                 answer=(
-                    f"{person.get('agent_identity')}\n\n"
+                    f"{as_text(person.get('agent_identity')).strip()}\n\n"
                     f"{person.get('name')} ({person.get('brand')}) is an {edu.get('status')} in "
                     f"{edu.get('degree')} at {edu.get('institution')}, based in {person.get('location')}. "
                     f"{person.get('summary')}"
@@ -651,7 +685,8 @@ class KnowledgeStore:
 
         if classification["intent"] == "projects_list":
             lines = []
-            for proj in self.projects:
+            lead = [c.get("project") for c in self.case_studies]
+            for proj in sorted(self.projects, key=lambda p: lead.index(p["id"]) if p["id"] in lead else len(lead)):
                 gh = proj.get("github")
                 lines.append(
                     f"- {proj.get('name')}: {proj.get('one_line')}" + (f" ({gh})" if gh else "")
@@ -757,6 +792,50 @@ class KnowledgeStore:
 
         return None
 
+    def is_plain_question(self, q: str, classification: Dict[str, Any]) -> bool:
+        """Whether the prepared answer for this topic answers the question, or it asks for something specific."""
+        intent = classification["intent"]
+        if intent not in PLAIN_WORDS:
+            return True
+        allowed = OVERVIEW_WORDS | PLAIN_WORDS[intent]
+        if intent == "skill":
+            skill = self.skill_by_id(classification["entity_id"]) or {}
+            allowed |= set(tokenize(f"{skill.get('id')} {skill.get('name')}"))
+        return not set(tokenize(q)) - allowed
+
+    @staticmethod
+    def projects_named_in(query: str) -> List[str]:
+        """Every project the question names, so "compare Talisman and FITMAN" finds both."""
+        q = normalize_query(query).replace("computer vision", " ")
+        found: List[str] = []
+        for alias in sorted(PROJECT_ALIASES, key=len, reverse=True):
+            pattern = rf"(?<![a-z0-9+#]){re.escape(alias)}(?![a-z0-9+#])"
+            if re.search(pattern, q):
+                q = re.sub(pattern, " ", q)
+                if PROJECT_ALIASES[alias] not in found:
+                    found.append(PROJECT_ALIASES[alias])
+        return found
+
+    def profile_text(self) -> str:
+        """Who Nabil is and everything he has made, one line each, for questions across projects."""
+        p, e = self.person, self.education
+        lines = [
+            f"{p.get('name')}: {p.get('headline')}. {as_text(p.get('summary')).strip()}",
+            f"Location: {p.get('location')}. Availability: {p.get('availability')}.",
+            f"Education: {e.get('degree')}, {e.get('institution')}, {e.get('period')}, {e.get('status')}.",
+        ]
+        for x in self.experience:
+            lines.append(f"Experience: {x.get('role')} at {x.get('company')}, {x.get('period')}.")
+        lines.append("Projects:")
+        for proj in self.projects:
+            release = f" Release: {release_text(proj['release'])}." if proj.get("release") else ""
+            lines.append(f"- {proj.get('name')} [{proj.get('status')}, {proj.get('claim_status')}]: {proj.get('one_line')}"
+                         f"{release} Technologies: {', '.join(proj.get('technologies') or [])}")
+        lines.append("Skills, with status and the work that shows them:")
+        for sk in self.skills:
+            lines.append(f"- {sk.get('name')} [{sk.get('level')}, {sk.get('status')}]: {', '.join(sk.get('evidence') or [])}")
+        return "\n".join(lines)
+
     @staticmethod
     def project_question(query: str) -> str:
         """"overview", "links" or "specific", from the words left once the project's name is taken out."""
@@ -807,17 +886,21 @@ class KnowledgeStore:
         return f"{lead} {sk.get('notes') or ''}".strip()
 
     def _project_answer(self, proj: Dict[str, Any]) -> str:
+        """A short overview. Details are left to specific questions."""
+        study = next((c for c in self.case_studies if c.get("project") == proj.get("id")), {})
+        summary = as_text(study.get("summary")).replace("**", "")
+        limits = proj.get("limitations")
         rows = [
             ("Status", (proj.get("status") or "").replace("_", " ")),
-            ("Problem", proj.get("problem")),
+            ("What it does", summary),
+            ("Problem", "" if summary else proj.get("problem")),
             ("Architecture", proj.get("architecture")),
-            ("What Nabil built", proj.get("nabil_contribution")),
+            ("What Nabil built", "" if summary else proj.get("nabil_contribution")),
             ("Technologies", ", ".join(proj.get("technologies") or [])),
             ("Results", proj.get("results")),
-            ("Features", proj.get("features")),
-            ("Limitations", proj.get("limitations")),
+            ("Limitations", limits[:4] if isinstance(limits, list) else limits),
             ("GitHub", proj.get("github")),
-            ("Demo", proj.get("demo")),
+            ("Demo", proj.get("demo") if proj.get("demo") != proj.get("download") else ""),
         ]
         if proj.get("release"):
             rows.insert(1, ("Release", release_text(proj["release"])))

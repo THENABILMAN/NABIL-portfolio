@@ -58,12 +58,16 @@ export async function askDigitalTwin(
     body: JSON.stringify({ message, history: history.slice(-4) }),
   });
 
+  if (response.status === 429) throw new TooManyQuestions();
   if (!response.ok) {
     throw new Error(`Chat request failed (${response.status}).`);
   }
 
   return parseTwinResponse(await response.json());
 }
+
+/** The visitor asked too often. Asking another route would only be refused again. */
+export class TooManyQuestions extends Error {}
 
 export type TwinStreamHandlers = {
   onMeta?: (meta: Pick<TwinResponse, "grounded" | "confidence" | "entity" | "claims" | "sources" | "model">) => void;
@@ -72,9 +76,15 @@ export type TwinStreamHandlers = {
 
 export async function streamDigitalTwin(
   message: string,
+  history: ChatTurn[],
   handlers: TwinStreamHandlers
 ): Promise<TwinResponse> {
-  const response = await fetch(`/api/chat/stream?query=${encodeURIComponent(message)}`);
+  const response = await fetch("/api/chat/stream", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ message, history: history.slice(-4) }),
+  });
+  if (response.status === 429) throw new TooManyQuestions();
   if (!response.ok || !response.body) {
     throw new Error(`Stream failed (${response.status}).`);
   }
@@ -89,9 +99,11 @@ export async function streamDigitalTwin(
   let claims: TwinClaim[] = [];
   let entity: TwinResponse["entity"] = null;
   let model = "stream";
+  let finished = false;
 
   const applyEvent = (payload: Record<string, unknown>) => {
     const type = payload.type;
+    if (type === "done") finished = true;
     if (type === "meta") {
       grounded = payload.grounded === true;
       confidence = typeof payload.confidence === "string" ? payload.confidence : confidence;
@@ -144,8 +156,11 @@ export async function streamDigitalTwin(
     }
   }
 
+  // A connection that drops midway must not pass for a whole answer.
+  if (!finished || !answer.trim()) throw new Error("The stream ended early.");
+
   return {
-    answer: answer.trim() || EMPTY.answer,
+    answer: answer.trim(),
     grounded,
     confidence,
     sources,
@@ -160,13 +175,11 @@ export async function queryDigitalTwin(
   history: ChatTurn[],
   handlers: TwinStreamHandlers = {}
 ): Promise<TwinResponse> {
-  // The stream endpoint takes no history, so follow-ups use the JSON route.
-  if (history.length === 0) {
-    try {
-      return await streamDigitalTwin(message, handlers);
-    } catch {
-      // Fall through. The caller replaces any partial text with this result.
-    }
+  try {
+    return await streamDigitalTwin(message, history, handlers);
+  } catch (error) {
+    if (error instanceof TooManyQuestions) throw error;
+    // Otherwise try the JSON route. The caller replaces any partial text with its result.
   }
 
   const result = await askDigitalTwin(message, history);

@@ -9,6 +9,7 @@ import config
 
 MAX_ATTEMPTS = 3
 TIMEOUT_SECONDS = 8.0
+QUERY_TIMEOUT_SECONDS = 5.0
 RETRYABLE = {429, 500, 502, 503, 504}
 
 
@@ -26,7 +27,7 @@ class Embeddings:
             raise ValueError("OpenRouter returned no embeddings")
         return [row["embedding"] for row in sorted(body["data"], key=lambda row: row["index"])]
 
-    def _embed(self, inputs: List[str], attempts: int) -> List[List[float]]:
+    def _embed(self, inputs: List[str], attempts: int, timeout: float = TIMEOUT_SECONDS) -> List[List[float]]:
         if self.local:
             headers, payload = {}, {"inputs": inputs, "truncate": True}
         else:
@@ -39,7 +40,7 @@ class Embeddings:
                     self.url,
                     headers=headers,
                     json=payload,
-                    timeout=TIMEOUT_SECONDS,
+                    timeout=timeout,
                 )
             except httpx.TransportError:
                 if last:
@@ -63,4 +64,4 @@ class Embeddings:
 
     def embed_query(self, text: str) -> List[float]:
         # One attempt: a visitor is waiting, and lexical search covers a miss.
-        return self._embed([text.strip() or "general query"], 1)[0]
+        return self._embed([text.strip() or "general query"], 1, QUERY_TIMEOUT_SECONDS)[0]

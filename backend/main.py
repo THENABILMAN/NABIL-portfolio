@@ -108,6 +108,16 @@ async def chat_endpoint(request: ChatRequest, raw: Request):
     return await rag_service.generate_response(clean_query(request.message), history=history)
 
 
+@app.post("/api/chat/stream")
+async def stream_with_history(request: ChatRequest, raw: Request):
+    enforce_rate_limit(raw)
+    history = [turn.model_dump() for turn in request.history]
+    return StreamingResponse(
+        rag_service.stream_response(clean_query(request.message), history=history),
+        media_type="text/event-stream",
+    )
+
+
 @app.get("/api/chat/stream")
 async def stream_endpoint(raw: Request, query: str = Query(..., description="Query message")):
     enforce_rate_limit(raw)
