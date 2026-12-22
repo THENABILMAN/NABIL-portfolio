@@ -225,6 +225,51 @@ def test_big_tech_internships_are_refused():
         assert ans is not None and ans.grounded is False, query
 
 
+def test_specific_project_questions_are_left_to_the_model():
+    store = KnowledgeStore()
+    for query in ("Can Talisman write code?", "How accurate is the finger mouse?", "Does FITMAN use LangGraph?",
+                  "Is FITMAN production?", "What model does TEXTtoSQL use?", "How many tools does Talisman have?"):
+        assert store.classify_query(query)["intent"] == "project", query
+        assert store.fast_resolve(query) is None, query
+
+
+def test_overview_questions_still_get_the_summary():
+    store = KnowledgeStore()
+    for query in ("What is Talisman Agent?", "Tell me about Jarvis", "How does FITMAN work?", "talisman",
+                  "Tell me about his SVM experiment", "What is Chikitsync?"):
+        ans = store.fast_resolve(query)
+        assert ans and "Status:" in ans.answer, query
+
+
+def test_link_questions_get_the_link_only():
+    store = KnowledgeStore()
+    ans = store.fast_resolve("Where can I download Talisman?")
+    assert ans and "https://talisman-agent-omega.vercel.app/" in ans.answer and "Architecture" not in ans.answer
+    # No public repository is recorded for FITMAN, so its demo link must not stand in for one.
+    assert not store.project_by_id("fitman").get("github")
+    assert store.fast_resolve("FITMAN github link") is None
+
+
+def test_user_and_download_numbers_are_refused():
+    store = KnowledgeStore()
+    for query in ("How many people use Talisman?", "How many downloads does Talisman have?",
+                  "How many active users does FITMAN have?", "What is Talisman's user count?"):
+        ans = store.fast_resolve(query)
+        assert ans and ans.grounded is False and not ans.sources, query
+
+
+def test_model_sees_results_and_features_of_the_project():
+    text = KnowledgeStore().render_entity("talisman-agent")
+    for fact in ("27 of 30", "opencode", "version 0.4.0"):
+        assert fact in text, fact
+
+
+def test_project_question_without_a_model_says_so():
+    svc = RAGService(KnowledgeStore())
+    result = svc._extractive([], {"intent": "project", "entity_type": "project", "entity_id": "talisman-agent"})
+    assert "can't reach my language model" in result["answer"] and "Talisman Agent" in result["answer"]
+
+
 def test_project_answer_has_no_python_list_repr():
     answer = KnowledgeStore().fast_resolve("How does FITMAN work?").answer
     assert "['" not in answer

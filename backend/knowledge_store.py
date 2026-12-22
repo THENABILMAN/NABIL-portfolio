@@ -87,6 +87,17 @@ SKILL_HEADINGS = {
 }
 
 
+# A question made only of these words and a project's name asks for the overview.
+OVERVIEW_WORDS = set(
+    "a about an and are ai app agent assistant can could describe did do does experiment explain for give he his how in is it "
+    "know let me more nabil nabils of on overview please project projects s show summarise summarize summary system "
+    "tell the this to was what whats work works you your".split()
+)
+# With one of these, and nothing else beyond the words above, it asks for a link.
+LINK_WORDS = {"download", "install", "get", "try", "demo", "link", "url", "website", "github", "repo", "repository"}
+LINK_FILLER = {"where", "i", "find", "there", "have", "has", "from", "page"}
+
+
 def normalize_query(query: str) -> str:
     possessive_free = re.sub(r"['’]s\b", "", query.lower())
     return re.sub(r"[?!.,\"'`’]+", "", possessive_free).strip()
@@ -415,7 +426,8 @@ class KnowledgeStore:
             q,
         ):
             return {"intent": "unknown_job", "entity_type": "person", "entity_id": "person-nabil"}
-        if re.search(r"\b(salary|how many (users|clients|customers)|revenue|doi|unpublished|research paper|publication)\b", q):
+        if re.search(r"\b(salary|how many (\w+ )?(users|clients|customers|downloads|installs)|how many (people|users) (\w+ )?(use|using|downloaded|installed)"
+                     r"|(user|download) (count|numbers?)|revenue|doi|unpublished|research paper|publication)\b", q):
             project = next((pid for alias, pid in PROJECT_ALIASES.items() if has_term(q, alias)), None)
             return {"intent": "unknown_metric", "entity_type": "project" if project else None, "entity_id": project}
         if re.search(r"\b(who are you|who is nabil|introduce yourself|whoami)\b|^(tell me )?about nabil$", q):
@@ -466,9 +478,15 @@ class KnowledgeStore:
         lines = [f"{obj.get('name') or obj.get('id')}"]
         for key in ("one_line", "summary", "status", "claim_status", "level", "role", "company",
                     "period", "problem", "goal", "nabil_contribution", "architecture",
-                    "limitations", "github", "demo", "notes", "conflict_resolution"):
-            if obj.get(key):
-                lines.append(f"{key}: {obj[key]}")
+                    "features", "results", "decisions", "limitations", "github", "demo", "download",
+                    "notes", "conflict_resolution"):
+            text = as_text(obj.get(key))
+            if text and not text.startswith("Not documented"):
+                lines.append(f"{key}: {text}")
+        if obj.get("formerly"):
+            lines.append(f"formerly: {obj['formerly']}")
+        if obj.get("release"):
+            lines.append(f"release: {release_text(obj['release'])}")
         if obj.get("technologies"):
             lines.append("technologies: " + ", ".join(obj["technologies"]))
         if obj.get("responsibilities"):
@@ -701,9 +719,12 @@ class KnowledgeStore:
 
         if classification["intent"] == "project" and classification["entity_id"]:
             proj = self.project_by_id(classification["entity_id"])
-            if proj:
+            kind = self.project_question(q)
+            links = self._links_answer(proj, q) if proj and kind == "links" else ""
+            # A specific question is left to retrieval and the model.
+            if proj and (links or kind == "overview"):
                 return FastAnswer(
-                    answer=self._project_answer(proj),
+                    answer=links or self._project_answer(proj),
                     entity_type="project",
                     entity_id=proj["id"],
                     claims=self.claims_for(proj["id"]),
@@ -735,6 +756,37 @@ class KnowledgeStore:
             )
 
         return None
+
+    @staticmethod
+    def project_question(query: str) -> str:
+        """"overview", "links" or "specific", from the words left once the project's name is taken out."""
+        q = normalize_query(query)
+        for alias in sorted(PROJECT_ALIASES, key=len, reverse=True):
+            q = re.sub(rf"(?<![a-z0-9+#]){re.escape(alias)}(?![a-z0-9+#])", " ", q)
+        left = set(tokenize(q)) - OVERVIEW_WORDS
+        if not left:
+            return "overview"
+        if left & LINK_WORDS and not left - LINK_WORDS - LINK_FILLER:
+            return "links"
+        return "specific"
+
+    @staticmethod
+    def _links_answer(proj: Dict[str, Any], query: str = "") -> str:
+        """The project's links, or "" when the one asked for isn't there."""
+        for key, words in (("github", ("github", "repo", "repository")), ("demo", ("demo",))):
+            if any(has_term(query, w) for w in words) and not proj.get(key):
+                return ""
+        seen: Dict[str, str] = {}
+        for label, key in (("Download", "download"), ("Demo", "demo"), ("GitHub", "github")):
+            url = proj.get(key)
+            if isinstance(url, str) and url.startswith("http") and url not in seen:
+                seen[url] = label
+        if not seen:
+            return ""
+        lines = [f"{proj.get('name')}:"] + [f"{label}: {url}" for url, label in seen.items()]
+        if proj.get("release"):
+            lines.append(f"Release: {release_text(proj['release'])}")
+        return "\n".join(lines)
 
     def _skill_answer(self, sk: Dict[str, Any]) -> str:
         """Plain words for each status. The wording must never sound stronger than the status."""

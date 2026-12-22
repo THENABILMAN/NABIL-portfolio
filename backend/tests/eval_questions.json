@@ -474,5 +474,21 @@
     "expected_claim_status": "BUILT",
     "grounding_required": true,
     "uncertainty_expected": false
+  },
+  {
+    "id": "qc10",
+    "question": "Can Talisman write code, and how did it do in the coding benchmark?",
+    "category": "projects",
+    "expected_entity": "talisman-agent",
+    "grounding_required": true,
+    "uncertainty_expected": false
+  },
+  {
+    "id": "qc11",
+    "question": "How many people use Talisman?",
+    "category": "projects",
+    "expected_entity": "talisman-agent",
+    "grounding_required": true,
+    "uncertainty_expected": true
   }
 ]
