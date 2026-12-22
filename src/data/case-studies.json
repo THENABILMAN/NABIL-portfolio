@@ -673,16 +673,16 @@
     "object": "orbit",
     "title": "An assistant that stays on your PC and waits for your yes",
     "finding": "You talk, it does the task on your PC. A rule file in code, not the model, decides what it may do alone.",
-    "summary": "Talisman is a voice assistant you install on Windows and talk to like a person. **Your voice never leaves your PC**: Whisper turns speech into text and Kokoro speaks the reply, both running on your own machine. Its **brain is your choice**, a small AI model on your graphics card or an online one picked with an API key, and it uses **about 30 tools** to open apps, type, browse or build a scene in Blender. Before any tool runs, **a rule file checked in code** decides allow, ask or block, so **risky actions always wait for your yes**.",
-    "abstract": "Talisman Agent is a voice assistant for Windows and the updated version of JARVIS-MAN. It hears with Whisper and speaks with Kokoro on the user's own PC, so no speech company receives their voice. Its brain is either a local Qwen3-VL 4B model or an online model chosen by API key, and it picks from about 30 tools to open apps, read pages, type, set timers or build a scene in Blender. Three choices shape it. Permission is checked in code before every tool runs, so the model cannot approve its own risky action. Memory is one SQLite file that learns only while the user is quiet. And a webcam can replace the mouse, because a network written in plain NumPy caught 74 of 90 clicks where hand-written rules caught 12. Version 0.3.0 is a free download for Windows 10 and 11.",
+    "summary": "Talisman is a voice assistant you install on Windows and talk to like a person. **Your voice never leaves your PC**: Whisper turns speech into text and Kokoro speaks the reply, both running on your own machine. Its **brain is your choice**, a small AI model on your graphics card or an online one picked with an API key, and it uses **47 tools** to open apps, type, browse, or hand coding work to an agent. Before any tool runs, **a rule file checked in code** decides allow, ask or block, so **risky actions wait for your yes** unless your own rule allows them.",
+    "abstract": "Talisman Agent is a voice assistant for Windows and the updated version of JARVIS-MAN. It hears with Whisper and speaks with Kokoro on the user's own PC, so no speech company receives their voice. Its brain is either a local Qwen3-VL 4B model or an online model chosen by API key, and it picks from 47 tools to open apps, read pages, type, set timers or hand coding work to an open source agent. Three choices shape it. Permission is checked in code before every tool runs, so the model cannot approve its own risky action. Memory is one SQLite file that learns only while the user is quiet. And a webcam can replace the mouse, because a network written in plain NumPy caught 74 of 90 clicks where hand-written rules caught 12. Version 0.4.0 is a free download for Windows 10 and 11.",
     "facts": [
       {
-        "value": "0.3.0",
+        "value": "0.4.0",
         "label": "free release for Windows 10 and 11"
       },
       {
-        "value": "about 30",
-        "label": "tools the brain can call"
+        "value": "27 of 30",
+        "label": "coding jobs passed, across three free models"
       },
       {
         "value": "74 of 90",
@@ -792,7 +792,7 @@
             "h": "A yes that the model cannot fake"
           },
           {
-            "p": "The user sets a rule for each kind of action. Before any tool runs, code reads the rule file and allows it, asks with an approval card, or denies it. Shutting down, buying, sending and deleting always wait for a yes. Because the check is code, a persuasive answer from the model changes nothing."
+            "p": "The user sets a rule for each kind of action. Before any tool runs, code reads the rule file and allows it, asks with an approval card, or denies it. Shutting down, buying, sending and deleting wait for a yes unless the user has written a rule that allows them. Because the check is code, a persuasive answer from the model changes nothing."
           },
           {
             "p": "Talisman browses in its own Edge window, driven by Playwright, and never types into password or card fields."
@@ -817,6 +817,12 @@
           },
           {
             "p": "With a large online model it plans and works through up to 40 steps. In Blender it builds the scene one step at a time, checks for problems such as no camera or floating objects, fixes them and renders a video. MCP servers and skills add tools and know-how without changing its code."
+          },
+          {
+            "h": "Coding by voice"
+          },
+          {
+            "p": "Asked to fix a bug or build a page, Talisman hands the job to opencode, an open source coding agent, over the Agent Client Protocol [4]. I wrote the client, the permission policy, the live view of each step and a benchmark. opencode uses its own model, which is a free online one by default."
           },
           {
             "h": "A hand as the mouse"
@@ -900,6 +906,41 @@
                 ]
               ]
             }
+          },
+          {
+            "p": "For coding, I ran five small jobs twice with each model: build a page, fix a bug, add a feature, explain code and refuse an unsafe request. Code checked every result, and a run over 10 minutes counted as a fail [4]."
+          },
+          {
+            "table": {
+              "caption": "Coding jobs passed with free opencode models, December 2026.",
+              "head": [
+                "Model",
+                "Passed",
+                "Median time of a pass"
+              ],
+              "rows": [
+                [
+                  "big-pickle",
+                  "9 of 10",
+                  "31 s"
+                ],
+                [
+                  "deepseek-v4.1-flash",
+                  "9 of 10",
+                  "12 s"
+                ],
+                [
+                  "nemotron-3.5-lightning",
+                  "9 of 10",
+                  "19 s"
+                ],
+                [
+                  "mimo-v2.6-flash",
+                  "1 of 10",
+                  "16 s"
+                ]
+              ]
+            }
           }
         ]
       },
@@ -910,7 +951,7 @@
             "p": "Talisman runs on Windows only. The installer is not code-signed yet, so Windows warns before it runs, and setup downloads about 1.5 GB of Python and libraries and 340 MB of models [1]. The releases are public [2] but the source code is not."
           },
           {
-            "p": "All three click recordings are of one person. The wider test uses posed photos, so it cannot say how well strangers will tap. I also tuned the rules and the training while looking at these recordings, so only new ones would be a fully independent test. There is no measure yet of how often the assistant completes a task."
+            "p": "All three click recordings are of one person. The wider test uses posed photos, so it cannot say how well strangers will tap. I also tuned the rules and the training while looking at these recordings, so only new ones would be a fully independent test. The coding benchmark is small and covers coding only, so there is still no measure of how often everyday requests succeed. Commands from the coding agent are checked by their words, which is not a sandbox."
           }
         ]
       },
@@ -918,11 +959,11 @@
         "heading": "Screenshots",
         "blocks": [
           {
-            "p": "These are the screens of the Windows app, version 0.3.0. Select a screenshot to open it at full size."
+            "p": "These are the screens of the Windows app. The last two are new in version 0.4.0. Select a screenshot to open it at full size."
           },
           {
             "gallery": {
-              "caption": "The four pages of the app. The talking orb and the Mic, Camera and Finger mouse buttons stay on the left.",
+              "caption": "The pages of the app. The talking orb and the Mic, Camera and Finger mouse buttons stay on the left.",
               "images": [
                 {
                   "src": "/work/talisman/ready.webp",
@@ -953,6 +994,18 @@
                   "width": 1818,
                   "height": 1134,
                   "caption": "Plugins: MCP servers that add tools, and skills that are only read"
+                },
+                {
+                  "src": "/work/talisman/coding.webp",
+                  "width": 1372,
+                  "height": 886,
+                  "caption": "Coding: the job handed to opencode, with each step as it happens"
+                },
+                {
+                  "src": "/work/talisman/connectors.webp",
+                  "width": 1372,
+                  "height": 886,
+                  "caption": "Connectors: choosing which apps Talisman may operate"
                 }
               ]
             }
@@ -972,6 +1025,10 @@
       {
         "label": "Nuzhdin et al., HaGRIDv2, 2024",
         "url": "https://arxiv.org/abs/2412.01508"
+      },
+      {
+        "label": "How Talisman is built",
+        "url": "https://talisman-agent-omega.vercel.app/how-its-built.html"
       }
     ]
   },

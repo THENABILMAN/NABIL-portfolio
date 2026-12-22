@@ -103,3 +103,16 @@ benchmarks:
     status: EXPERIMENTAL
     reproducible: true
     notes: Posed photos, average of 5 gestures. Says nothing about tapping or live use.
+  - id: talisman-coding
+    project: talisman-agent
+    metric: coding_jobs_passed
+    value: 27
+    unit: of 30 runs
+    input: Five small coding jobs, run twice with each of three free opencode models
+    environment: RTX 4050 laptop (6 GB), opencode 1.18.35, online models
+    method: Benchmark script that checks the files, tests or reply of each run by code
+    sample_count: 30
+    date: "2026-12"
+    status: EXPERIMENTAL
+    reproducible: false
+    notes: 9 of 10 for each of the three. A fourth model, mimo-v2.6-flash, passed 1 of 10 and is not in the 27 of 30. Runs over 10 minutes count as fails. Free online models change over time.

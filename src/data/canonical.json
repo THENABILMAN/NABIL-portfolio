@@ -852,7 +852,7 @@
       "one_line": "Voice assistant for Windows that hears and speaks on your own PC, asks before anything risky, and is a free download.",
       "problem": "Many voice assistants send your voice to a server, and an assistant that controls a computer can take a risky action, or claim one it never took, without asking.",
       "goal": "Talk to a Windows PC like a person and have it do the task, with speech handled on the PC and the user setting what it may do alone.",
-      "nabil_contribution": "Built Talisman Agent, the updated version of JARVIS-MAN, as an installable Windows app. It hears with Whisper and speaks with Kokoro on the user's PC, and its brain is either a local Qwen3-VL 4B model through Ollama or an online model through an API key. The brain picks from about 30 tools for apps, websites, typing, files, timers, system controls, memory and Blender. A rule file checked in code decides allow, ask or deny before any tool runs, so shutting down, buying, sending and deleting always wait for the user's yes. Memory lives in one SQLite file on the PC, learns facts in the background when the user is quiet, and recalls them by meaning with bge-small embeddings. A finger mouse uses MediaPipe and a gesture network trained from scratch in NumPy. The desktop app is built with Tauri 2, ships with an NSIS installer and updates itself from signed GitHub releases.",
+      "nabil_contribution": "Built Talisman Agent, the updated version of JARVIS-MAN, as an installable Windows app. It hears with Whisper and speaks with Kokoro on the user's PC, and its brain is either a local Qwen3-VL 4B model through Ollama or an online model through an API key. The brain picks from 47 built-in tools for apps, websites, typing, files, timers, system controls, memory, Spotify, coding and Blender. A rule file checked in code decides allow, ask or deny before any tool runs, so shutting down, buying, sending and deleting wait for the user's yes unless the user's own rule allows them. Coding work goes to opencode, an open source coding agent, over the Agent Client Protocol; Nabil wrote the client, the permission policy, the live view and a benchmark. Memory lives in one SQLite file on the PC, learns facts in the background when the user is quiet, and recalls them by meaning with bge-small embeddings. A finger mouse uses MediaPipe and a gesture network trained from scratch in NumPy. The desktop app is built with Tauri 2, ships with an NSIS installer and updates itself from signed GitHub releases.",
       "architecture": "Microphone → Silero VAD → Whisper small.en → memory adds context → local or online model → permission check → tool, or Kokoro speech. The voice pipeline runs inside LiveKit Agents with a local LiveKit server. A FastAPI backend sits behind a Tauri 2 desktop app shown with WebView2. Kokoro starts speaking before the whole reply is ready.",
       "technologies": [
         "Python",
@@ -872,18 +872,22 @@
         "Tauri 2 (Rust)",
         "TypeScript",
         "Vite",
-        "MCP"
+        "MCP",
+        "opencode (Agent Client Protocol)",
+        "Windows UI Automation"
       ],
       "data_flow": "Voice or camera → model → tool call → permission check → action → spoken reply",
       "features": [
         "Speech to text with Whisper small.en on the graphics card, and speech with Kokoro, both on the user's PC.",
         "Brain choice of a local model through Ollama or LM Studio, or an API key for Groq, Gemini, OpenAI, Claude, DeepSeek or OpenRouter. Groq and Gemini keys are free.",
-        "About 30 tools, including opening and closing apps, websites, search, YouTube, clicking, typing, reading a page, finding files, volume, brightness, media keys, timers, lock and sleep, memory and Blender.",
+        "47 built-in tools, some offered only when their app is connected, including opening and closing apps, websites, search, YouTube, clicking, typing, reading a page, finding files, volume, brightness, media keys, timers, lock and sleep, memory and Blender.",
         "Permission rules set by the user. Each kind of action is allowed, asked about with an approval card, or denied, and the check runs in code.",
         "Camera and pasted photos, so the model can see. \"What is this?\" or \"click here\" looks where the mouse or finger points.",
         "A finger mouse. Point moves the cursor, a pinch clicks and two fingers scroll.",
         "Its own Edge window driven by Playwright. It never types into password or card fields.",
         "With a large online model it plans and works through up to 40 steps. In Blender it builds a scene step by step, checks for problems such as a missing camera or floating objects, fixes them and renders a video.",
+        "Coding by voice. Asked to fix a bug, add a feature or build a page, it hands the work to opencode, shows each step, asks before risky commands and opens the result. opencode uses its own model, a free online one by default.",
+        "App connectors for files, Brave, Chrome, Edge, Instagram messages and Spotify, and basic control of other Windows apps through their buttons and fields.",
         "Plugins. MCP servers add tools and skills add know-how without code changes."
       ],
       "memory": "Everything is stored in memory.db, one SQLite file on the PC. It keeps conversations word for word, short facts about the user and a profile summary. After about 12 seconds of quiet it rereads the latest conversation and saves lasting facts, updating a similar fact instead of duplicating it, and stops learning the moment the user speaks. It rewrites the profile from the facts now and then, and discards a new profile that misses too many important facts. Each fact has a bge-small vector, made in about 4 ms on the processor, and the 3 facts closest in meaning to a message are passed to the model with the profile. The user can say \"remember that\", \"forget about\" a topic, ask what it knows, or pause memory.",
@@ -895,14 +899,15 @@
       ],
       "challenges": "Not documented",
       "solutions": "Not documented",
-      "results": "The gesture network was measured in JARVIS-MAN. On 3 recordings of 1 person, each left out of training in turn, it recognised 87.4% of gestures against 59.2% for hand-written rules, and caught 74 of 90 left clicks against 12. With HaGRIDv2 added to training, it recognised 98.9% of five gestures in posed photos of 1,263 people it had never seen.",
+      "results": "The gesture network was measured in JARVIS-MAN. On 3 recordings of 1 person, each left out of training in turn, it recognised 87.4% of gestures against 59.2% for hand-written rules, and caught 74 of 90 left clicks against 12. With HaGRIDv2 added to training, it recognised 98.9% of five gestures in posed photos of 1,263 people it had never seen. In a coding benchmark of five small jobs run twice per model, three free models passed 27 of 30 runs (9 of 10 each) and a fourth passed 1 of 10. The permission rules have 81 automated checks.",
       "benchmarks": [
         "jarvis-man-gestures",
-        "jarvis-man-hagrid"
+        "jarvis-man-hagrid",
+        "talisman-coding"
       ],
       "release": {
-        "version": "0.3.0",
-        "date": "2026-12-18",
+        "version": "0.4.0",
+        "date": "2026-12-23",
         "platform": "Windows 10 and 11",
         "price": "Free"
       },
@@ -912,7 +917,9 @@
         "Setup downloads about 1.5 GB of Python and libraries and about 340 MB of models.",
         "The source code is not public. Only the releases are.",
         "Taps and clicks have been tested on one person only, and the test on other people uses posed photos.",
-        "Websites, web searches and online models use the internet."
+        "Websites, web searches and online models use the internet, and so does coding with its default model.",
+        "Commands from the coding agent are checked by their words, which is not a sandbox.",
+        "The coding benchmark is small, five jobs, and measures coding only, not everyday requests."
       ],
       "future_improvements": "Not documented",
       "github": "https://github.com/THENABILMAN/talisman-releases",
@@ -922,12 +929,17 @@
         {
           "type": "website",
           "source": "https://talisman-agent-omega.vercel.app/",
-          "description": "Download page, read 2026-12-18. Version 0.3.0, free, Windows 10 and 11."
+          "description": "Download page, read 2026-12-23. Version 0.4.0, free, Windows 10 and 11."
+        },
+        {
+          "type": "website",
+          "source": "https://talisman-agent-omega.vercel.app/how-its-built.html",
+          "description": "How Talisman is built, with the architecture, the measurements and their limits. Read 2026-12-23."
         },
         {
           "type": "github",
           "source": "https://github.com/THENABILMAN/talisman-releases",
-          "description": "Public releases. Talisman Agent 0.3.0 published 2026-12-18."
+          "description": "Public releases. Talisman Agent 0.4.0 published 2026-12-23."
         },
         {
           "type": "personal_statement",

@@ -44,7 +44,7 @@ function optionalUrl(value: unknown): string | undefined {
   return typeof value === "string" && value.startsWith("http") ? value : undefined;
 }
 
-/** "Version 0.3.0 · Free · Windows 10 and 11" */
+/** "Version 0.4.0 · Free · Windows 10 and 11" */
 function releaseLine(release: { version?: string; price?: string; platform?: string }): string {
   return [release.version && `Version ${release.version}`, release.price, release.platform].filter(Boolean).join(" · ");
 }
