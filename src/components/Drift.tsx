@@ -6,6 +6,15 @@ import { useEffect, useRef, type ReactNode } from "react";
 export default function Drift({ className, children }: { className: string; children: ReactNode }) {
   const ref = useRef<HTMLElement>(null);
 
+  // The star's glow loops forever; off screen it is paused, so the page can stop drawing frames.
+  useEffect(() => {
+    const section = ref.current;
+    if (!section) return;
+    const observer = new IntersectionObserver(([entry]) => section.toggleAttribute("data-away", !entry.isIntersecting));
+    observer.observe(section);
+    return () => observer.disconnect();
+  }, []);
+
   useEffect(() => {
     const section = ref.current;
     if (!section) return;

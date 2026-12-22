@@ -1,5 +1,6 @@
 import Link from "next/link";
 import Chrome from "@/components/chrome/Chrome";
+import Spine, { type SpineItem } from "@/components/work/Spine";
 import { fit, studies, type CaseStudy } from "@/lib/caseStudies";
 
 /** Renders **key ideas** in bold ink. */
@@ -115,18 +116,52 @@ function Flagship({ study, flip }: { study: CaseStudy; flip: boolean }) {
   );
 }
 
+const HEADING = "Three systems, written up like research";
+const LEDE = "Each case study covers the problem, the method, the measurements and the parts that failed.";
+
+/** The first few pictures a case study shows, in its own order. */
+function shots(study: CaseStudy) {
+  return study.sections
+    .flatMap((section) => section.blocks)
+    .flatMap((block) => ("image" in block ? [block.image] : "gallery" in block ? block.gallery.images : []))
+    .slice(0, 3)
+    .map(({ src, width, height }) => ({ src, width, height }));
+}
+
+/** The objects that spiral round the spine: the case studies, then the agent. */
+const spineItems: SpineItem[] = [
+  ...studies.map((study, i) => ({
+    n: String(i + 1).padStart(2, "0"),
+    name: study.project.title,
+    line: study.title,
+    href: `/work/${study.slug}`,
+    go: "Open the case study",
+    object: study.object,
+    shots: shots(study),
+    ghost: study.project.title.split(" ")[0],
+  })),
+  {
+    n: String(studies.length + 1).padStart(2, "0"),
+    name: "Ask the agent",
+    line: "Ask the agent about my work.",
+    href: "#agent",
+    go: "Start a question",
+    object: "voice",
+  },
+];
+
 export default function Work() {
   return (
     <section id="work" className="section relative">
-      <div className="wrap">
-        <h2 className="h2">Three systems, written up like research</h2>
-        <p className="lede mt-7">
-          Each case study covers the problem, the method, the measurements and the parts that failed.
-        </p>
-      </div>
-      {studies.map((study, i) => (
-        <Flagship key={study.slug} study={study} flip={i % 2 === 1} />
-      ))}
+      <Spine items={spineItems} heading={HEADING} lede={LEDE}>
+        <div className="wrap">
+          <h2 className="h2">{HEADING}</h2>
+          <p className="lede mt-7">{LEDE}</p>
+        </div>
+        {studies.map((study, i) => (
+          <Flagship key={study.slug} study={study} flip={i % 2 === 1} />
+        ))}
+      </Spine>
     </section>
   );
 }

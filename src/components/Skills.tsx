@@ -1,9 +1,28 @@
 import { Plus } from "lucide-react";
 import { foundations, skillGroups } from "@/lib/canonical";
 
+/** One row of the band: the short skill names, every third one in red, the rest drawn in outline. */
+function Row({ names, shift, className }: { names: string[]; shift: number; className: string }) {
+  return (
+    <div className={`skill-row whitespace-nowrap ${className}`}>
+      {[...names, ...names].map((name, i) => (
+        <span key={i} className={`mr-[0.35em] ${(i + shift) % 3 === 0 ? "text-red" : "skill-outline"}`}>
+          {name}
+        </span>
+      ))}
+    </div>
+  );
+}
+
 export default function Skills() {
+  // The band repeats the list below in large type, so it is hidden from screen readers.
+  const names = skillGroups.flatMap((group) => group.skills.map((skill) => skill.name)).filter((name) => name.length <= 12);
   return (
     <section id="skills" className="section">
+      <div aria-hidden="true" className="-mt-6 mb-16 overflow-x-clip font-display text-[clamp(3.5rem,9.5vw,10rem)] font-extrabold leading-[1.02] tracking-[-0.035em] sm:mb-20">
+        <Row names={names} shift={0} className="skill-row-a" />
+        <Row names={[...names].reverse()} shift={1} className="skill-row-b" />
+      </div>
       <div className="wrap">
         <h2 className="h2">Skills and tools</h2>
         <p className="lede mt-7">

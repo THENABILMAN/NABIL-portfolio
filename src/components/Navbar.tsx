@@ -21,14 +21,26 @@ export default function Navbar() {
   const night = usePathname() === "/" && !pastHero && !open;
 
   useEffect(() => {
+    // Where the hero ends is measured on load and resize, not on every scroll event, which would make the
+    // browser work out the layout again mid-scroll.
+    let heroBottom = -Infinity;
+    const measure = () => {
+      const hero = document.getElementById("top");
+      heroBottom = hero ? hero.getBoundingClientRect().bottom + window.scrollY : -Infinity;
+      onScroll();
+    };
     const onScroll = () => {
       setScrolled(window.scrollY > 24);
-      const hero = document.getElementById("top");
-      setPastHero(hero ? hero.getBoundingClientRect().bottom < 260 : false);
+      setPastHero(heroBottom - window.scrollY < 260);
     };
-    onScroll();
+    measure();
+    const resizer = new ResizeObserver(measure);
+    resizer.observe(document.body);
     window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
+    return () => {
+      resizer.disconnect();
+      window.removeEventListener("scroll", onScroll);
+    };
   }, []);
 
   useEffect(() => {

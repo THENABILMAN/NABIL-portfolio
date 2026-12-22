@@ -145,6 +145,50 @@ body::before {
   }
 }
 
+/* The Work scene. Its backbone is drawn on a fixed canvas inside #work, over the observatory above it, and its
+   network hangs below it. The sections after it sit on top, so both pass behind their text. */
+.has-spine #work {
+  z-index: 1;
+}
+
+.has-spine :is(#learning, #skills, #experience, #agent, #contact) {
+  position: relative;
+  z-index: 1;
+}
+
+/* Each project's label hangs under its object, on the side away from the spine. */
+/* A project's name, written huge behind the column while it is at the front. */
+.spine-ghost {
+  color: transparent;
+  -webkit-text-stroke: 2px rgb(16 17 20 / 0.2);
+}
+
+/* A picture from a case study in a chrome frame, fanned out beside the column. */
+.spine-plate {
+  padding: 6px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #fdfdfe, #9aa0a8 40%, #f4f5f7 55%, #6d727a);
+  box-shadow: 0 30px 60px -20px rgb(16 17 20 / 0.45);
+}
+
+.spine-link[data-side="right"] .spine-label {
+  left: calc(50% - 2.5rem);
+}
+
+.spine-link[data-side="left"] .spine-label {
+  right: calc(50% - 2.5rem);
+}
+
+.spine-link:focus-visible {
+  outline: none;
+}
+
+.spine-link:focus-visible .spine-label {
+  outline: 2px solid #101114;
+  outline-offset: 6px;
+  border-radius: 4px;
+}
+
 /*
  * Dusk: the night carries on under the hero's misty foot and thins out over the work below, with the last
  * few stars fading. It takes no space: it starts where the mist starts and ends 80vh lower.
@@ -225,6 +269,10 @@ body::before {
   }
 }
 
+[data-away] .star {
+  animation-play-state: paused;
+}
+
 @keyframes star-in {
   from {
     opacity: 0;
@@ -255,6 +303,89 @@ body::before {
       animation-timeline: view();
       animation-range: entry 20% cover 32%;
     }
+  }
+}
+
+/* The experience timeline: a chrome wire and beads, like the network's. */
+.timeline-wire {
+  width: 6px;
+  margin-left: -3px;
+  border-radius: 3px;
+  background: linear-gradient(90deg, #2a2c31, #e9ebee 40%, #8c9199 60%, #2a2c31);
+  box-shadow: 0 0 0 1px rgb(16 17 20 / 0.12);
+}
+
+.timeline-wire-end {
+  mask-image: linear-gradient(to bottom, #000 60%, transparent);
+}
+
+.timeline-bead {
+  width: 24px;
+  height: 24px;
+  margin-left: -12px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff, #c9cdd3 35%, #6d727a 75%, #1d1f23);
+  box-shadow: 0 6px 12px rgb(0 0 0 / 0.3);
+}
+
+.timeline-bead-red {
+  background: radial-gradient(circle at 35% 30%, #fff, #ff4d6d 30%, #a3001f 70%, #3a0010);
+  box-shadow: 0 0 24px 6px rgb(226 0 47 / 0.4);
+}
+
+.timeline-outline {
+  color: transparent;
+  -webkit-text-stroke: 1.5px #101114;
+}
+
+/* The skill band: two rows that slide past each other as the band crosses the screen. */
+.skill-outline {
+  color: transparent;
+  -webkit-text-stroke: 2px #101114;
+}
+
+.skill-row-a {
+  transform: translateX(-4%);
+}
+
+.skill-row-b {
+  transform: translateX(-22%);
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .skill-row-a,
+    .skill-row-b {
+      animation: linear both;
+      animation-timeline: view();
+      animation-range: entry 0% exit 100%;
+    }
+
+    .skill-row-a {
+      animation-name: skill-left;
+    }
+
+    .skill-row-b {
+      animation-name: skill-right;
+    }
+  }
+}
+
+@keyframes skill-left {
+  from {
+    transform: translateX(0%);
+  }
+  to {
+    transform: translateX(-18%);
+  }
+}
+
+@keyframes skill-right {
+  from {
+    transform: translateX(-30%);
+  }
+  to {
+    transform: translateX(-12%);
   }
 }
 

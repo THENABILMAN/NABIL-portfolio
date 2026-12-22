@@ -20,7 +20,8 @@ const ease = (dt: number, time: number) => 1 - Math.exp(-dt / time);
 
 /**
  * A chrome object. Everyone gets the still poster; on a computer with a mouse and a GPU a live
- * version takes over, turns with the pointer and the scroll, then settles and stops drawing.
+ * version takes over, turns with the pointer, then settles and stops drawing. It does not follow the scroll:
+ * redrawing a raymarched object on every scroll frame made the whole page stutter.
  * Touch screens, reduced motion and slow machines keep the poster.
  */
 export default function Chrome({
@@ -84,9 +85,9 @@ export default function Chrome({
       const wide = box.clientWidth;
       const tall = box.clientHeight;
       if (!wide || !tall) return;
-      // At rest, twice the screen's pixels, so the browser's downscale smooths the edges.
-      const density = sharp ? Math.min(devicePixelRatio * 2, 3) : Math.min(devicePixelRatio, 1.5) * scale;
-      const limit = Math.sqrt((MAX_PIXELS * (sharp ? 3 : 1)) / (wide * tall));
+      // At rest, half again the screen's pixels, so the browser's downscale smooths the edges without one huge frame.
+      const density = sharp ? Math.min(devicePixelRatio * 1.5, 2.25) : Math.min(devicePixelRatio, 1.5) * scale;
+      const limit = Math.sqrt((MAX_PIXELS * (sharp ? 1.6 : 1)) / (wide * tall));
       const k = Math.min(density, limit);
       const w = Math.max(1, Math.round(wide * k));
       const h = Math.max(1, Math.round(tall * k));
@@ -156,8 +157,7 @@ export default function Chrome({
 
     const aim = () => {
       const rect = box.getBoundingClientRect();
-      const middle = (rect.top + rect.height / 2) / innerHeight - 0.5;
-      target.yaw = middle * -0.9;
+      target.yaw = 0;
       target.pitch = 0;
       if (pointer.seen) {
         target.yaw += ((pointer.x - rect.left - rect.width / 2) / innerWidth) * 0.75;
@@ -177,7 +177,6 @@ export default function Chrome({
       pointer.seen = true;
       aim();
     };
-    const onScroll = () => visible && aim();
     const onResize = () => {
       if (visible && program && !frame) paint(true);
     };
@@ -205,9 +204,7 @@ export default function Chrome({
         if (!visible) {
           cancelAnimationFrame(frame);
           frame = 0;
-        } else if (program) {
-          aim();
-        } else if (!loading) {
+        } else if (!loading && !program) {
           // Let the page finish arriving before compiling anything.
           if (document.readyState === "complete") void load();
           else addEventListener("load", () => void load(), { once: true });
@@ -218,14 +215,12 @@ export default function Chrome({
     );
     observer.observe(box);
     addEventListener("pointermove", onPointer, { passive: true });
-    addEventListener("scroll", onScroll, { passive: true });
     addEventListener("resize", onResize);
     return () => {
       stopped = true;
       cancelAnimationFrame(frame);
       observer.disconnect();
       removeEventListener("pointermove", onPointer);
-      removeEventListener("scroll", onScroll);
       removeEventListener("resize", onResize);
     };
   }, [object]);
