@@ -13,9 +13,9 @@ export default function Home() {
         <Hero />
         <div aria-hidden="true" className="dusk" />
         <Work />
-        <Learning />
-        <Skills />
         <ExperienceSection />
+        <Skills />
+        <Learning />
         <Agent />
       </main>
       <ContactSection />

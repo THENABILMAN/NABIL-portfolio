@@ -43,13 +43,8 @@ export default function ExperienceSection() {
             <p className="text-[17px] text-ink-2">{education.location}</p>
           </div>
           <div className="max-w-[62ch] text-[18px] leading-[1.55] text-ink-2 lg:col-span-7">
-            <ul className="list-disc space-y-1.5 pl-5 marker:text-red">
-              {education.highlights.map((item) => (
-                <li key={item}>{item}</li>
-              ))}
-            </ul>
-            <h4 className="mt-8 font-semibold text-ink">Academic interests</h4>
-            <p className="mt-2">{academicInterests.join(", ")}</p>
+            <h4 className="font-semibold text-ink">Academic interests</h4>
+            <p className="mt-1">{academicInterests.join(", ")}</p>
           </div>
         </article>
       </div>

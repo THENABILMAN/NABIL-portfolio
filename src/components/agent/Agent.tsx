@@ -114,7 +114,7 @@ export default function Agent() {
 
   const currentId = current?.id;
 
-  // The answer opens above the question box, so bring it into view under the waveform.
+  // The answer opens above the question box, so bring it into view under the bar.
   useEffect(() => {
     if (currentId === undefined) return;
     const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -152,16 +152,17 @@ export default function Agent() {
   return (
     <section id="agent" className="section overflow-x-clip">
       <div className="wrap">
-        <h2 className="h2">Ask the agent about my work</h2>
-        <p className="lede mt-7">It answers from my project records and shows its sources. If something is not there, it says so.</p>
-      </div>
-
-      <div className="mx-auto -mt-4 w-[150vw] max-w-[1700px] -translate-x-[16.5%] sm:w-[104vw] sm:translate-x-0">
-        <Chrome object="voice" active={answering} sizes="(min-width: 640px) 104vw, 150vw" />
+        <div className="grid grid-cols-1 items-center gap-x-8 pb-8 lg:grid-cols-12">
+          <div className="lg:col-span-7">
+            <h2 className="h2">Ask the agent about my work</h2>
+            <p className="lede mt-5">It answers from my project records and shows its sources. If something is not there, it says so.</p>
+          </div>
+          <Chrome object="voice" active={answering} sizes="40vw" className="hidden lg:col-span-5 lg:block" />
+        </div>
       </div>
 
       <div className="wrap">
-        <div ref={answerRef} aria-live="polite" aria-busy={answering} className={`scroll-mt-[44svh] ${current ? "pb-12" : ""}`}>
+        <div ref={answerRef} aria-live="polite" aria-busy={answering} className={`scroll-mt-28 ${current ? "pb-12" : ""}`}>
           {current && <Answer turn={current} />}
         </div>
 

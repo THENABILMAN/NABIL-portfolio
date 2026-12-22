@@ -1,5 +1,5 @@
 import Drift from "@/components/Drift";
-import { personalInfo, projects } from "@/lib/canonical";
+import { personalInfo } from "@/lib/canonical";
 import { PIVOT, SHAPES, STAR } from "@/lib/observatory";
 
 /**
@@ -21,8 +21,6 @@ const srcSet = (name: string, widths: number[]) => widths.map((w) => `/observato
  * the "i" in Nabil. The layers are, back to front: sky, name, star, mountain, words.
  * At the foot the mountain sinks into mist, which is the silver of the rest of the page.
  */
-const talisman = projects.find((p) => p.id === "talisman-agent");
-
 export default function Hero() {
   const fallback = SHAPES[SHAPES.length - 1];
   return (
@@ -102,15 +100,15 @@ export default function Hero() {
 
       <div className="wrap relative mt-auto pb-8 pt-[66vw] text-white sm:pt-[30vw] lg:pb-[min(6svh,3.5rem)] lg:pt-5">
         <p className="max-w-[27rem] text-[19px] font-medium leading-[1.4] sm:text-[21px] lg:max-w-[21rem] xl:max-w-[24rem]">
-          AI engineer in Dhaka. I build voice agents, retrieval systems and the Python that runs them. My latest,
-          Talisman, is a voice assistant that runs on your own PC.
+          AI engineer and computer science student in Dhaka. I build voice agents, retrieval systems and the Python
+          that runs them. Former AI engineer intern at The Data Island.
         </p>
         <div className="mt-6 flex flex-wrap gap-3">
           <a href="#work" className="btn-red">
             See the work
           </a>
-          <a href={talisman?.downloadUrl ?? "#work"} target="_blank" rel="noopener noreferrer" className="btn-light">
-            Get Talisman<span className="sr-only"> for Windows, opens in a new tab</span>
+          <a href={personalInfo.resumeUrl} target="_blank" rel="noopener noreferrer" className="btn-light">
+            Resume<span className="sr-only"> (PDF, opens in a new tab)</span>
           </a>
           <a href={`mailto:${personalInfo.email}`} className="btn-light">
             Email Nabil

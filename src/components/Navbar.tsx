@@ -1,17 +1,23 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ComponentProps } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Menu, X } from "lucide-react";
 
 const LINKS = [
   { name: "Work", href: "/#work" },
-  { name: "Skills", href: "/#skills" },
   { name: "Experience", href: "/#experience" },
+  { name: "Skills", href: "/#skills" },
   { name: "Ask the agent", href: "/#agent" },
   { name: "Contact", href: "/#contact" },
+  { name: "Resume", href: "/resume.pdf" },
 ];
+
+/** The resume is a file, so it opens in its own tab instead of going through the router. */
+function NavLink({ href, ...rest }: ComponentProps<"a"> & { href: string }) {
+  return href.endsWith(".pdf") ? <a href={href} target="_blank" rel="noopener noreferrer" {...rest} /> : <Link href={href} {...rest} />;
+}
 
 export default function Navbar() {
   const [scrolled, setScrolled] = useState(false);
@@ -21,14 +27,26 @@ export default function Navbar() {
   const night = usePathname() === "/" && !pastHero && !open;
 
   useEffect(() => {
+    // Where the hero ends is measured on load and resize, not on every scroll event, which would make the
+    // browser work out the layout again mid-scroll.
+    let heroBottom = -Infinity;
+    const measure = () => {
+      const hero = document.getElementById("top");
+      heroBottom = hero ? hero.getBoundingClientRect().bottom + window.scrollY : -Infinity;
+      onScroll();
+    };
     const onScroll = () => {
       setScrolled(window.scrollY > 24);
-      const hero = document.getElementById("top");
-      setPastHero(hero ? hero.getBoundingClientRect().bottom < 260 : false);
+      setPastHero(heroBottom - window.scrollY < 260);
     };
-    onScroll();
+    measure();
+    const resizer = new ResizeObserver(measure);
+    resizer.observe(document.body);
     window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
+    return () => {
+      resizer.disconnect();
+      window.removeEventListener("scroll", onScroll);
+    };
   }, []);
 
   useEffect(() => {
@@ -62,7 +80,7 @@ export default function Navbar() {
         </Link>
         <nav aria-label="Primary" className="hidden items-center gap-1 lg:flex">
           {LINKS.map((link) => (
-            <Link
+            <NavLink
               key={link.href}
               href={link.href}
               className={`rounded-full px-4 py-2.5 text-[16px] font-medium transition-colors duration-150 last:-mr-4 ${
@@ -70,7 +88,7 @@ export default function Navbar() {
               }`}
             >
               {link.name}
-            </Link>
+            </NavLink>
           ))}
         </nav>
         <button
@@ -89,14 +107,14 @@ export default function Navbar() {
         <nav id="mobile-nav" aria-label="Primary" className="fixed inset-x-0 bottom-0 top-16 overflow-y-auto bg-silver lg:hidden">
           <div className="wrap py-6">
             {LINKS.map((link) => (
-              <Link
+              <NavLink
                 key={link.href}
                 href={link.href}
                 onClick={() => setOpen(false)}
                 className="flex min-h-[68px] items-center font-display text-[30px] font-bold tracking-[-0.03em]"
               >
                 {link.name}
-              </Link>
+              </NavLink>
             ))}
           </div>
         </nav>
