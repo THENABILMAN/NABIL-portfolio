@@ -71,6 +71,7 @@ The page is one kit: fog grey, a huge black NABIL, a drawn figure in a leather j
 - `src/components/hero/engine.ts`: layout, trail shader, drift, opening. Everything is placed in a 1440 by 900 frame with three modes: `l` wide, `s` short, `p` narrow. `Unmask.tsx` is the markup, `src/app/hero.css` the look.
 - `public/hero/figure-*.webp`: one drawing of Nabil, made from an illustration they supplied, with and without the mask, in the same place. `eyes-closed.webp` is the strip for a blink; its rectangle is in the shader. Keep it a drawing, never a real photo.
 - `Work.tsx`: `SCREENS` sizes each project name so it fills its column (`cqw`). Measure again if a name changes.
+- `/axon` is a second front page: black, a cloud of points that takes a different form for each project, stirred by the cursor. `src/components/axon/engine.ts` is plain WebGL2, no library; the forms are our own distance functions, so do not copy another studio's logo or videos into it. `LookSwitch.tsx` moves between the two pages.
 - Reduced motion or no WebGL: no opening, trail or drift; the masked figure and the cards still work.
 
 Fog `#e6e8ea`, ink `#111012`, panel `#1b1c1f`, red `#e0313f` for shapes and `#b3202d` for red words or buttons with white text. Archivo at 125% width and 900 weight for display, Sora for text, JetBrains Mono for labels. Cut corners, never rounded ones.

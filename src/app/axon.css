@@ -1,0 +1,342 @@
+/* A second front page: black, one cloud of light, thin monospace on top. */
+.axon {
+  --accent: #aa88ff;
+  --text: #ddd;
+  --muted: #9a9a9a;
+  --chip: #1c1c1c;
+  --rule: #2a2a2a;
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background: #000;
+  color: var(--text);
+}
+
+.axon canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 900ms ease;
+}
+
+.axon canvas.ready {
+  opacity: 1;
+}
+
+.axon .ui {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  font: 13px/1.35 "SF Mono", "Menlo", "Consolas", "Liberation Mono", monospace;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  outline: none;
+}
+
+.axon .brand {
+  mix-blend-mode: plus-lighter;
+}
+
+.axon .brand {
+  position: absolute;
+  top: 24px;
+  left: 24px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.axon .brand svg {
+  width: 40px;
+  height: 40px;
+}
+
+.axon .brand :is(.name, .sub) {
+  display: block;
+}
+
+.axon .brand .name {
+  font-size: 20px;
+  line-height: 1.2;
+  color: #fff;
+}
+
+.axon .brand .sub {
+  margin-top: 2px;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.axon .counter {
+  position: absolute;
+  z-index: 1;
+  top: 24px;
+  right: 164px;
+  display: grid;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  border: 1px solid var(--rule);
+  border-radius: 50%;
+  background: #0a0a0a;
+  font-size: 14px;
+  color: #fff;
+}
+
+.axon .tags {
+  position: absolute;
+  top: 120px;
+  left: 24px;
+  display: flex;
+  width: 320px;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.axon .tags button {
+  min-height: 28px;
+  padding: 5px 9px;
+  background: var(--chip);
+  font-size: 11px;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  color: #cfcfcf;
+  transition: background-color 160ms ease, color 160ms ease;
+}
+
+.axon .tags button[aria-pressed="true"] {
+  background: #e6e6e6;
+  color: #000;
+}
+
+.axon .list {
+  position: absolute;
+  top: 172px;
+  bottom: 0;
+  left: 24px;
+  width: 320px;
+  overflow-y: auto;
+  background: rgb(0 0 0 / 0.78);
+  scrollbar-width: none;
+}
+
+.axon .card {
+  display: block;
+  padding: 18px 0;
+  border-top: 1px solid var(--rule);
+}
+
+.axon .card:focus-visible {
+  outline-offset: -3px;
+}
+
+.axon .thumb {
+  position: relative;
+  display: block;
+  height: 160px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: #0a0a0a;
+}
+
+.axon .thumb img {
+  object-fit: cover;
+  object-position: 50% 0;
+  opacity: 0.86;
+  transition: opacity 300ms ease;
+}
+
+.axon .meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 10px;
+  font-size: 12px;
+  white-space: pre-line;
+}
+
+.axon .meta .l {
+  color: #fff;
+}
+
+.axon .meta .r {
+  text-align: right;
+  color: var(--muted);
+}
+
+.axon .result {
+  display: block;
+  margin-top: 8px;
+  font-size: 12px;
+  color: var(--accent);
+}
+
+.axon .about {
+  position: absolute;
+  top: 50%;
+  right: 90px;
+  display: grid;
+  width: 380px;
+  gap: 2.2em;
+  translate: 0 -50%;
+}
+
+/* The points pass behind the words, dimmed, so both stay readable. */
+.axon .about::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -50vh -90px -50vh -140px;
+  background: linear-gradient(90deg, transparent, rgb(0 0 0 / 0.78) 140px);
+}
+
+.axon .about h2 {
+  margin-bottom: 1em;
+  color: var(--accent);
+}
+
+.axon .about p {
+  text-align: justify;
+}
+
+.axon .about p + p {
+  margin-top: 1em;
+}
+
+.axon .about ul {
+  list-style: disc inside;
+}
+
+.axon .about a {
+  display: block;
+  width: fit-content;
+  padding: 4px 0;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  transition: opacity 300ms cubic-bezier(0.215, 0.61, 0.355, 1);
+}
+
+.axon .about .work {
+  display: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .axon .about a:hover {
+    opacity: 0.7;
+  }
+
+  .axon .card:hover img {
+    opacity: 1;
+  }
+
+  .axon .tags button:not([aria-pressed="true"]):hover {
+    background: #333;
+    color: #fff;
+  }
+}
+
+@media (max-width: 1100px) {
+  .axon .about {
+    right: 24px;
+    width: 320px;
+  }
+
+  .axon .about::before {
+    right: -24px;
+  }
+}
+
+/* Too short for the column to float in the middle: let it scroll beside the cards. */
+@media (max-height: 660px) and (min-width: 761px) {
+  .axon .about {
+    top: 88px;
+    bottom: 0;
+    overflow-y: auto;
+    padding-bottom: 24px;
+    align-content: start;
+    width: 380px;
+    padding-left: 60px;
+    translate: none;
+    background: linear-gradient(90deg, transparent, rgb(0 0 0 / 0.8) 60px);
+    scrollbar-width: thin;
+    scrollbar-color: #555 transparent;
+  }
+
+  .axon .about::before {
+    content: none;
+  }
+}
+
+/* Phones: the cloud keeps the top of the screen and the words scroll up over it. */
+@media (max-width: 760px) {
+  .axon .ui {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .axon :is(.list, .counter) {
+    display: none;
+  }
+
+  .axon .brand {
+    top: 16px;
+    left: 20px;
+    gap: 10px;
+  }
+
+  .axon .tags {
+    top: 72px;
+    left: 20px;
+    right: 20px;
+    width: auto;
+  }
+
+  .axon .tags button {
+    min-height: 40px;
+    padding: 5px 12px;
+  }
+
+  .axon .about {
+    position: relative;
+    top: auto;
+    right: auto;
+    width: auto;
+    margin-top: 58svh;
+    padding: 24px 20px 32px;
+    translate: none;
+    mix-blend-mode: normal;
+    background: linear-gradient(transparent, rgb(0 0 0 / 0.86) 72px);
+  }
+
+  .axon .about::before {
+    content: none;
+  }
+
+  .axon .ui::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto;
+    height: 150px;
+    background: linear-gradient(rgb(0 0 0 / 0.85) 40%, transparent);
+  }
+
+  .axon .about .work {
+    display: block;
+  }
+
+  .axon .about p {
+    text-align: left;
+  }
+
+  .axon .about a {
+    padding: 12px 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .axon canvas {
+    transition: none;
+  }
+}

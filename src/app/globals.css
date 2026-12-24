@@ -267,3 +267,75 @@ body {
     display: none;
   }
 }
+
+/* ---------- the switch between the two front pages ---------- */
+.look {
+  position: fixed;
+  z-index: 51;
+  top: 8px;
+  right: 64px;
+  display: flex;
+  height: 44px;
+  align-items: center;
+  padding: 0 3px;
+  background: var(--panel);
+  clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px);
+}
+
+.look a {
+  display: grid;
+  height: 38px;
+  place-items: center;
+  padding: 0 11px;
+  font: 700 11px/1 var(--font-jetbrains), monospace;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--pale);
+  transition: background-color 160ms ease, color 160ms ease;
+}
+
+.look a[aria-current] {
+  background: var(--pale);
+  color: var(--ink);
+}
+
+.look a:focus-visible {
+  outline: 2px solid var(--cherry);
+  outline-offset: -4px;
+}
+
+.look-dark {
+  right: 12px;
+  border: 1px solid #2a2a2a;
+  background: #0a0a0a;
+  clip-path: none;
+}
+
+.look-dark a:focus-visible {
+  outline-color: #aa88ff;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .look a:not([aria-current]):hover {
+    background: #3a3b40;
+    color: #fff;
+  }
+}
+
+@media (min-width: 1024px) {
+  .look {
+    top: 14px;
+    right: 24px;
+  }
+
+  .look a {
+    padding: 0 14px;
+  }
+}
+
+@media (min-width: 761px) {
+  .look-dark {
+    top: 24px;
+    right: 24px;
+  }
+}

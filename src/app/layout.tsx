@@ -1,9 +1,11 @@
 import type { Metadata, Viewport } from "next";
 import { Archivo, JetBrains_Mono, Silkscreen, Sora } from "next/font/google";
+import LookSwitch from "@/components/LookSwitch";
 import Navbar from "@/components/Navbar";
 import { SITE_URL } from "@/lib/site";
 import "./globals.css";
 import "./hero.css";
+import "./axon.css";
 
 const archivo = Archivo({ subsets: ["latin"], axes: ["wdth"], variable: "--font-archivo", display: "block" });
 const sora = Sora({ subsets: ["latin"], variable: "--font-sora", display: "swap" });
@@ -66,6 +68,7 @@ export default function RootLayout({
           Skip to content
         </a>
         <Navbar />
+        <LookSwitch />
         {children}
       </body>
     </html>
