@@ -6,47 +6,42 @@ const handle = (url: string) => url.replace(/\/$/, "").split("/").pop();
 const PROFILES = [
   { name: "GitHub", text: handle(personalInfo.github), href: personalInfo.github },
   { name: "LinkedIn", text: handle(personalInfo.linkedin), href: personalInfo.linkedin },
-  { name: "Instagram", text: handle(personalInfo.instagram), href: personalInfo.instagram },
   { name: "Phone and WhatsApp", text: personalInfo.phone, href: `tel:${personalInfo.phone}` },
 ];
 
 export default function ContactSection() {
   return (
-    <footer id="contact" className="on-dark mt-28 bg-red pb-8 pt-24 text-white selection:bg-ink sm:mt-40 sm:pt-32">
-      <div className="wrap">
-        <h2 className="h2 text-white">{personalInfo.availability}</h2>
-        <a
-          href={`mailto:${personalInfo.email}`}
-          className="mt-10 inline-block font-display text-[clamp(1.35rem,5.6vw,5.6rem)] font-extrabold leading-[1.1] tracking-[-0.04em] underline decoration-white/40 decoration-[0.05em] underline-offset-[0.14em] transition-colors duration-200 hover:decoration-white"
-        >
+    <footer id="contact" className="no-print on-dark sheet mt-28 bg-panel text-pale sm:mt-40">
+      <svg className="slash right-0 opacity-100" viewBox="0 0 700 900" preserveAspectRatio="xMaxYMin meet" aria-hidden="true">
+        <polygon points="330,0 500,0 700,170 700,340" />
+      </svg>
+      <div className="wrap relative pb-10 pt-28 lg:pb-14 lg:pt-44">
+        <h2 className="text-[19px] font-semibold leading-tight tracking-[-0.02em] sm:text-[23px]">{personalInfo.availability}</h2>
+        <a href={`mailto:${personalInfo.email}`} className="display mt-3 inline-block py-2 text-[clamp(1.02rem,5.55vw,5.4rem)] transition-colors duration-150 hover:text-[#ff7580]">
           {personalInfo.email}
         </a>
-        <div className="mt-10 flex flex-wrap gap-3">
-          <CopyButton value={personalInfo.email} label="Copy the email" className="btn-dark hover:!bg-black" />
-          <a href={personalInfo.resumeUrl} download="Mohammad_Ali_Nabil_Resume.pdf" className="btn-light">
-            Download the resume
-          </a>
-        </div>
-        <dl className="mt-24 grid grid-cols-1 gap-x-8 gap-y-6 sm:grid-cols-2 lg:grid-cols-4">
-          {PROFILES.map((profile) => (
-            <div key={profile.name}>
-              <dt className="text-[16px] font-medium">{profile.name}</dt>
-              <dd>
+        <div className="mt-10 flex flex-col gap-x-10 gap-y-6 lg:mt-14 lg:flex-row lg:items-center lg:justify-between">
+          <div className="flex flex-wrap gap-2.5">
+            <CopyButton value={personalInfo.email} label="Copy the email" className="btn-red" />
+            <a href={personalInfo.resumeUrl} download="Mohammad_Ali_Nabil_Resume.pdf" className="btn-quiet !bg-pale hover:!bg-white hover:!text-ink">
+              Download the resume
+            </a>
+          </div>
+          <ul className="flex flex-wrap gap-x-8 gap-y-1">
+            {PROFILES.map((profile) => (
+              <li key={profile.name}>
                 <a
                   href={profile.href}
                   {...(profile.href.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-                  className="inline-block py-1.5 text-[19px] font-semibold underline decoration-white/50 underline-offset-4 hover:decoration-white"
+                  className="link label inline-flex min-h-[44px] items-center"
                 >
-                  {profile.text}
+                  {profile.name}
+                  <span className="sr-only">: {profile.text}</span>
                 </a>
-              </dd>
-            </div>
-          ))}
-        </dl>
-        <p className="mt-20 flex flex-wrap justify-between gap-x-8 gap-y-1 text-[15px] font-medium">
-          <span>{personalInfo.name}</span>
-          <span>{personalInfo.location}</span>
-        </p>
+              </li>
+            ))}
+          </ul>
+        </div>
       </div>
     </footer>
   );

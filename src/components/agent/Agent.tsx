@@ -1,7 +1,6 @@
 "use client";
 
 import { Fragment, useEffect, useRef, useState } from "react";
-import Chrome from "@/components/chrome/Chrome";
 import { queryDigitalTwin, TooManyQuestions } from "@/lib/api";
 import type { ChatTurn, TwinResponse } from "@/types/portfolio";
 
@@ -25,7 +24,7 @@ interface Turn {
 
 function Sources({ turn }: { turn: Turn }) {
   if (turn.state !== "done") return null;
-  if (!turn.grounded) return <p className="text-[16px] font-semibold text-red-ink">Not in the knowledge base</p>;
+  if (!turn.grounded) return <p className="text-[16px] font-semibold text-ink">Not in the knowledge base</p>;
   const sources = turn.sources.flatMap((source) => {
     const label = source.title || source.section || source.source_id || source.source_type || source.source;
     return label ? [{ label, url: source.url }] : [];
@@ -33,7 +32,7 @@ function Sources({ turn }: { turn: Turn }) {
   if (sources.length === 0) return null;
   return (
     <>
-      <h4 className="text-[16px] font-semibold text-red-ink">{sources.length === 1 ? "1 source" : `${sources.length} sources`}</h4>
+      <h4 className="text-[16px] font-semibold text-ink">{sources.length === 1 ? "1 source" : `${sources.length} sources`}</h4>
       <ul className="mt-1 space-y-1 text-[16px] leading-snug">
         {sources.map((source, i) => (
           <li key={`${source.label}-${i}`}>
@@ -92,7 +91,7 @@ function Answer({ turn }: { turn: Turn }) {
       <h3 className="h3 break-words lg:col-span-4">{turn.question}</h3>
       <p
         className={`max-w-[62ch] whitespace-pre-line break-words lg:col-span-5 ${
-          text.length > 260 ? "text-[18px] leading-[1.55]" : "text-[21px] leading-[1.45] sm:text-[23px]"
+          text.length > 260 ? "text-[17px] leading-[1.55]" : "text-[21px] leading-[1.45] sm:text-[23px]"
         }`}
       >
         {text ? <Lines text={text} /> : "Looking through the knowledge base…"}
@@ -114,7 +113,7 @@ export default function Agent() {
 
   const currentId = current?.id;
 
-  // The answer opens above the question box, so bring it into view under the waveform.
+  // The answer opens above the question box, so bring it into view.
   useEffect(() => {
     if (currentId === undefined) return;
     const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -156,12 +155,8 @@ export default function Agent() {
         <p className="lede mt-7">It answers from my project records and shows its sources. If something is not there, it says so.</p>
       </div>
 
-      <div className="mx-auto -mt-4 w-[150vw] max-w-[1700px] -translate-x-[16.5%] sm:w-[104vw] sm:translate-x-0">
-        <Chrome object="voice" active={answering} sizes="(min-width: 640px) 104vw, 150vw" />
-      </div>
-
-      <div className="wrap">
-        <div ref={answerRef} aria-live="polite" aria-busy={answering} className={`scroll-mt-[44svh] ${current ? "pb-12" : ""}`}>
+      <div className="wrap mt-12">
+        <div ref={answerRef} aria-live="polite" aria-busy={answering} className={`scroll-mt-28 ${current ? "pb-12" : ""}`}>
           {current && <Answer turn={current} />}
         </div>
 
@@ -170,7 +165,7 @@ export default function Agent() {
             event.preventDefault();
             void ask(input);
           }}
-          className="flex items-center gap-2 rounded-full bg-ink p-2 pl-6 outline-3 outline-offset-4 outline-red focus-within:outline sm:p-3 sm:pl-9"
+          className="flex items-center gap-2 panel on-dark p-2 pl-5 focus-within:ring-2 focus-within:ring-inset focus-within:ring-cherry sm:p-3 sm:pl-7"
         >
           <label htmlFor="agent-question" className="sr-only">
             Your question for the portfolio agent
@@ -184,7 +179,7 @@ export default function Agent() {
             enterKeyHint="send"
             onChange={(event) => setInput(event.target.value)}
             placeholder="Ask about a project or a skill"
-            className="min-h-[52px] w-full min-w-0 bg-transparent text-[17px] text-white outline-none placeholder:text-[#b9bdc6] focus-visible:outline-none sm:text-[20px]"
+            className="min-h-[52px] w-full min-w-0 bg-transparent text-[17px] text-pale outline-none placeholder:text-[#a9abb0] focus-visible:outline-none sm:text-[20px]"
           />
           <button type="submit" aria-disabled={answering || !input.trim()} className="btn-red max-sm:px-5">
             {answering ? "Answering" : "Ask"}
@@ -198,7 +193,7 @@ export default function Agent() {
                 type="button"
                 aria-disabled={answering}
                 onClick={() => void ask(question)}
-                className="min-h-[44px] rounded-full bg-white/70 px-5 py-2 text-left text-[16px] font-medium transition-colors duration-150 hover:bg-white"
+                className="min-h-[44px] border border-ink/30 px-4 py-2 text-left text-[16px] font-medium transition-[transform,background-color,color] duration-150 ease-out hover:bg-panel hover:text-pale active:scale-[0.98]"
               >
                 {question}
               </button>

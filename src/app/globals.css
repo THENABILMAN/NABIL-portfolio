@@ -2,19 +2,19 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Holds the space of the wide display face while it loads. */
-@font-face {
-  font-family: "Display Fallback";
-  src: local("Arial Bold"), local("Arial");
-  size-adjust: 122%;
-  ascent-override: 82%;
-  descent-override: 20%;
-  line-gap-override: 0%;
+:root {
+  --fog: #e6e8ea;
+  --slate: #4d4a4e;
+  --ink: #111012;
+  --cherry: #e0313f;
+  --panel: #1b1c1f;
+  --pale: #e9eaec;
 }
 
 html {
-  background-color: #d5d9df;
-  scrollbar-color: #101114 #c6cad2;
+  background-color: var(--fog);
+  color: var(--ink);
+  scrollbar-color: #77787c var(--fog);
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -28,95 +28,107 @@ body {
   overflow-x: clip;
 }
 
-/* The studio backdrop. Fixed, so the light stays still while the page moves over it. */
-body::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  background: radial-gradient(90% 80% at 50% 32%, #e4e7eb, #c1c6ce);
-}
-
 ::selection {
-  background-color: #e2002f;
-  color: #ffffff;
+  background-color: var(--cherry);
+  color: #fff;
 }
 
 :focus-visible {
-  outline: 3px solid #101114;
+  outline: 3px solid var(--ink);
   outline-offset: 3px;
 }
 
 .on-dark :focus-visible,
-.on-dark:focus-visible {
-  outline-color: #ffffff;
+.on-dark:focus-visible,
+.hero :is(.spec, .hint) :focus-visible {
+  outline-color: var(--pale);
+  outline-offset: 2px;
 }
 
 @layer components {
-  /* The one content column: equal left and right edges on every section. */
   .wrap {
     @apply mx-auto w-full max-w-wrap px-5 sm:px-8 lg:px-12;
   }
 
   .section {
-    @apply pt-28 sm:pt-40;
+    @apply scroll-mt-0 pt-24 sm:pt-36;
   }
 
-  .h2 {
-    @apply font-display text-[clamp(2.1rem,5.6vw,5.4rem)] font-bold leading-[0.98] tracking-[-0.035em] text-ink;
+  /* The wordmark's voice. */
+  .display {
+    font-family: var(--font-archivo), sans-serif;
+    font-weight: 900;
+    font-stretch: 125%;
+    line-height: 0.95;
+    letter-spacing: -0.02em;
     text-wrap: balance;
   }
 
+  .h2 {
+    @apply display text-[clamp(1.9rem,5.2vw,5rem)];
+  }
+
   .h3 {
-    @apply font-display text-[clamp(1.35rem,1.9vw,1.85rem)] font-bold leading-[1.12] tracking-[-0.025em] text-ink;
+    @apply text-[clamp(1.3rem,1.9vw,1.8rem)] font-semibold leading-[1.15];
+    letter-spacing: -0.025em;
     text-wrap: balance;
   }
 
   .lede {
-    @apply max-w-[52ch] text-[18px] leading-[1.5] text-ink-2 sm:text-[21px];
+    @apply max-w-[52ch] text-[17px] leading-[1.5] text-ink-2 sm:text-[20px];
     text-wrap: pretty;
   }
 
+  .label {
+    @apply font-mono text-[12px] font-medium uppercase leading-[1.5] tracking-[0.1em];
+  }
+
   .btn {
-    @apply inline-flex min-h-[52px] items-center justify-center gap-2 whitespace-nowrap rounded-full px-7 text-[17px] font-semibold;
-    transition: transform 160ms cubic-bezier(0.23, 1, 0.32, 1), background-color 160ms ease;
+    @apply inline-flex min-h-[48px] items-center justify-center gap-2 whitespace-nowrap px-6 font-mono text-[13px] font-bold uppercase leading-none tracking-[0.06em];
+    clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px);
+    transition: transform 160ms cubic-bezier(0.23, 1, 0.32, 1), background-color 160ms ease, color 160ms ease;
   }
 
   .btn:active {
     transform: scale(0.97);
   }
 
-  .btn-dark {
-    @apply btn bg-ink text-white;
+  /* The cut corners would clip an outline, so focus is drawn inside. */
+  .btn:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: -6px;
   }
 
-  .btn-light {
-    @apply btn bg-white text-ink;
+  .btn-main {
+    @apply btn bg-panel text-pale;
+  }
+
+  .btn-quiet {
+    @apply btn bg-white/80 text-ink;
   }
 
   .btn-red {
-    @apply btn bg-red text-white;
+    @apply btn bg-mark-ink text-white;
   }
 
-  @media (hover: hover) {
-    .btn-dark:hover {
-      background-color: #a3001f;
-    }
-
-    .btn-light:hover {
-      background-color: #eef0f3;
+  @media (hover: hover) and (pointer: fine) {
+    .btn-main:hover,
+    .btn-quiet:hover {
+      background-color: #b3202d;
+      color: #fff;
     }
 
     .btn-red:hover {
-      background-color: #c20028;
+      background-color: var(--pale);
+      color: var(--ink);
     }
   }
 
   .link {
     text-decoration: underline;
     text-decoration-thickness: 1.5px;
-    text-decoration-color: rgb(16 17 20 / 0.35);
-    text-underline-offset: 0.22em;
+    text-decoration-color: color-mix(in srgb, currentColor 45%, transparent);
+    text-underline-offset: 0.24em;
     transition: text-decoration-color 160ms ease;
   }
 
@@ -125,176 +137,92 @@ body::before {
   }
 }
 
-/* The hero scene. Its foot dissolves into the silver page like a mountain standing in mist. */
-.night-fade {
-  --foot: 10rem;
-  mask-image: linear-gradient(
-    to top,
-    transparent,
-    rgb(0 0 0 / 0.07) calc(var(--foot) * 0.18),
-    rgb(0 0 0 / 0.3) calc(var(--foot) * 0.4),
-    rgb(0 0 0 / 0.72) calc(var(--foot) * 0.68),
-    rgb(0 0 0 / 0.94) calc(var(--foot) * 0.88),
-    #000 var(--foot)
-  );
+/* ---------- the bar at the top ---------- */
+.logo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  width: 62px;
+  height: 24px;
+  background: var(--panel);
+  clip-path: polygon(5px 0, 100% 0, 100% calc(100% - 5px), calc(100% - 5px) 100%, 0 100%, 0 5px);
 }
 
-@media (min-width: 1024px) {
-  .night-fade {
-    --foot: 16rem;
-  }
+.logo i {
+  width: 5px;
+  height: 9px;
+  background: var(--cherry);
+  transform: skewX(-20deg);
 }
 
-/* The Work scene. Its backbone is drawn on a fixed canvas inside #work, over the observatory above it, and its
-   network hangs below it. The sections after it sit on top, so both pass behind their text. */
-.has-spine #work {
-  z-index: 1;
+.nav-pill {
+  background: rgb(240 241 242 / 0.9);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgb(17 16 18 / 0.16);
 }
 
-.has-spine :is(#learning, #skills, #experience, #agent, #contact) {
+.nav-pill a {
+  transition: color 160ms ease;
+}
+
+.nav-pill a:hover {
+  color: #b3202d;
+}
+
+/* ---------- a project: its name behind, the product in front, glass over both ---------- */
+.sheet {
   position: relative;
-  z-index: 1;
+  overflow: clip;
 }
 
-/* Each project's label hangs under its object, on the side away from the spine. */
-/* A project's name, written huge behind the column while it is at the front. */
-.spine-ghost {
-  color: transparent;
-  -webkit-text-stroke: 2px rgb(16 17 20 / 0.2);
-}
-
-/* A picture from a case study in a chrome frame, fanned out beside the column. */
-.spine-plate {
-  padding: 6px;
-  border-radius: 14px;
-  background: linear-gradient(135deg, #fdfdfe, #9aa0a8 40%, #f4f5f7 55%, #6d727a);
-  box-shadow: 0 30px 60px -20px rgb(16 17 20 / 0.45);
-}
-
-.spine-link[data-side="right"] .spine-label {
-  left: calc(50% - 2.5rem);
-}
-
-.spine-link[data-side="left"] .spine-label {
-  right: calc(50% - 2.5rem);
-}
-
-.spine-link:focus-visible {
-  outline: none;
-}
-
-.spine-link:focus-visible .spine-label {
-  outline: 2px solid #101114;
-  outline-offset: 6px;
-  border-radius: 4px;
-}
-
-/*
- * Dusk: the night carries on under the hero's misty foot and thins out over the work below, with the last
- * few stars fading. It takes no space: it starts where the mist starts and ends 80vh lower.
- * --start is the hero's bottom padding plus the fade's foot.
- */
-.dusk {
-  --start: 18rem;
-  position: relative;
-  z-index: -1;
-  height: 85vh;
-  margin-top: calc(var(--start) * -1);
-  margin-bottom: calc(var(--start) - 85vh);
-  pointer-events: none;
-  background: linear-gradient(
-    to bottom,
-    rgb(5 7 13 / 0.9),
-    rgb(16 21 34 / 0.62) 22%,
-    rgb(52 60 78 / 0.3) 48%,
-    rgb(120 128 144 / 0.1) 72%,
-    transparent
-  );
-}
-
-.dusk::before {
-  content: "";
+.sheet .contour,
+.contour-fill {
   position: absolute;
   inset: 0;
-  background-image:
-    radial-gradient(1.4px 1.4px at 12% 18%, #fff, transparent),
-    radial-gradient(1px 1px at 31% 42%, #fff, transparent),
-    radial-gradient(1.6px 1.6px at 47% 12%, #fff, transparent),
-    radial-gradient(1px 1px at 63% 36%, #fff, transparent),
-    radial-gradient(1.2px 1.2px at 78% 22%, #fff, transparent),
-    radial-gradient(1px 1px at 91% 47%, #fff, transparent),
-    radial-gradient(1.2px 1.2px at 22% 61%, #fff, transparent),
-    radial-gradient(1px 1px at 86% 70%, #fff, transparent);
-  background-size: 520px 420px;
-  opacity: 0.75;
-  mask-image: linear-gradient(to bottom, #000 10%, transparent 60%);
+  background: url("/hero/contour.svg") center / 100% 100% no-repeat;
+  pointer-events: none;
 }
 
-@media (min-width: 1024px) {
-  .dusk {
-    --start: 28rem;
-  }
+.sheet .contour {
+  mask: linear-gradient(transparent, #000 22%, #000 78%, transparent);
+  opacity: 0.5;
 }
 
-.star {
-  translate: -50% -50%;
+.sheet:nth-of-type(even) .contour {
+  transform: scaleX(-1);
 }
 
-
-@media (prefers-reduced-motion: no-preference) {
-  .star {
-    animation:
-      star-in 1100ms cubic-bezier(0.23, 1, 0.32, 1) both,
-      star-glow 7s ease-in-out 1100ms infinite;
-  }
-
-  .drift-sky,
-  .drift-ground {
-    transition: transform 900ms cubic-bezier(0.23, 1, 0.32, 1);
-  }
-
-  .drift-sky {
-    transform: translate(calc(var(--drift-x, 0) * -22px), calc(var(--drift-y, 0) * -14px));
-  }
-
-  /* Sideways only, and by less, so the telescope keeps its aim and no edge shows. */
-  .drift-ground {
-    transform: translateX(calc(var(--drift-x, 0) * 10px)) scale(1.01);
-  }
-
-  /* The tube follows the pointer up and down, a few degrees around its pivot. Level with the middle of the hero, it is on the star. */
-  .scope-tilt {
-    transition: transform 1100ms cubic-bezier(0.23, 1, 0.32, 1);
-    transform: rotate(calc(var(--drift-y, 0) * 7deg));
-  }
+/* Names are sized against this, so each fills its column exactly. */
+.fit {
+  container-type: inline-size;
 }
 
-[data-away] .star {
-  animation-play-state: paused;
+.sheet svg.slash {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  width: auto;
+  fill: var(--cherry);
+  pointer-events: none;
 }
 
-@keyframes star-in {
-  from {
-    opacity: 0;
-    transform: scale(0.3);
-  }
+.shot {
+  background: var(--panel);
+  clip-path: polygon(20px 0, 100% 0, 100% calc(100% - 20px), calc(100% - 20px) 100%, 0 100%, 0 20px);
 }
 
-@keyframes star-glow {
-  50% {
-    opacity: 0.82;
-    transform: scale(0.94);
-  }
-}
-
-/* Project names slide into place under their chrome as they scroll on screen.
-   Where scroll timelines are unsupported they are simply in place. */
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
-    .work-name {
-      animation: work-name linear both;
+    /* The same drift as the first screen, driven by scroll: the name moves, the product does not. */
+    .sheet .name {
+      animation: drift linear both;
       animation-timeline: view();
-      animation-range: entry 0% cover 40%;
+    }
+
+    .sheet svg.slash {
+      animation: drift-far linear both;
+      animation-timeline: view();
     }
 
     .bar {
@@ -306,92 +234,21 @@ body::before {
   }
 }
 
-/* The experience timeline: a chrome wire and beads, like the network's. */
-.timeline-wire {
-  width: 6px;
-  margin-left: -3px;
-  border-radius: 3px;
-  background: linear-gradient(90deg, #2a2c31, #e9ebee 40%, #8c9199 60%, #2a2c31);
-  box-shadow: 0 0 0 1px rgb(16 17 20 / 0.12);
-}
-
-.timeline-wire-end {
-  mask-image: linear-gradient(to bottom, #000 60%, transparent);
-}
-
-.timeline-bead {
-  width: 24px;
-  height: 24px;
-  margin-left: -12px;
-  border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, #fff, #c9cdd3 35%, #6d727a 75%, #1d1f23);
-  box-shadow: 0 6px 12px rgb(0 0 0 / 0.3);
-}
-
-.timeline-bead-red {
-  background: radial-gradient(circle at 35% 30%, #fff, #ff4d6d 30%, #a3001f 70%, #3a0010);
-  box-shadow: 0 0 24px 6px rgb(226 0 47 / 0.4);
-}
-
-.timeline-outline {
-  color: transparent;
-  -webkit-text-stroke: 1.5px #101114;
-}
-
-/* The skill band: two rows that slide past each other as the band crosses the screen. */
-.skill-outline {
-  color: transparent;
-  -webkit-text-stroke: 2px #101114;
-}
-
-.skill-row-a {
-  transform: translateX(-4%);
-}
-
-.skill-row-b {
-  transform: translateX(-22%);
-}
-
-@supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
-    .skill-row-a,
-    .skill-row-b {
-      animation: linear both;
-      animation-timeline: view();
-      animation-range: entry 0% exit 100%;
-    }
-
-    .skill-row-a {
-      animation-name: skill-left;
-    }
-
-    .skill-row-b {
-      animation-name: skill-right;
-    }
-  }
-}
-
-@keyframes skill-left {
+@keyframes drift {
   from {
-    transform: translateX(0%);
+    translate: 0 26px;
   }
   to {
-    transform: translateX(-18%);
+    translate: 0 -26px;
   }
 }
 
-@keyframes skill-right {
+@keyframes drift-far {
   from {
-    transform: translateX(-30%);
+    translate: 0 70px;
   }
   to {
-    transform: translateX(-12%);
-  }
-}
-
-@keyframes work-name {
-  from {
-    transform: translateX(9vw);
+    translate: 0 -70px;
   }
 }
 
@@ -402,13 +259,10 @@ body::before {
 }
 
 @media print {
-  .bar,
-  .work-name {
+  .bar {
     animation: none;
   }
 
-  body::before,
-  .dusk,
   .no-print {
     display: none;
   }

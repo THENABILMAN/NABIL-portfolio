@@ -2,46 +2,18 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
 import { Menu, X } from "lucide-react";
 
 const LINKS = [
   { name: "Work", href: "/#work" },
   { name: "Skills", href: "/#skills" },
   { name: "Experience", href: "/#experience" },
-  { name: "Ask the agent", href: "/#agent" },
+  { name: "Agent", href: "/#agent" },
   { name: "Contact", href: "/#contact" },
 ];
 
 export default function Navbar() {
-  const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
-  const [pastHero, setPastHero] = useState(false);
-  // The home page opens at night; the bar turns silver with the page below.
-  const night = usePathname() === "/" && !pastHero && !open;
-
-  useEffect(() => {
-    // Where the hero ends is measured on load and resize, not on every scroll event, which would make the
-    // browser work out the layout again mid-scroll.
-    let heroBottom = -Infinity;
-    const measure = () => {
-      const hero = document.getElementById("top");
-      heroBottom = hero ? hero.getBoundingClientRect().bottom + window.scrollY : -Infinity;
-      onScroll();
-    };
-    const onScroll = () => {
-      setScrolled(window.scrollY > 24);
-      setPastHero(heroBottom - window.scrollY < 260);
-    };
-    measure();
-    const resizer = new ResizeObserver(measure);
-    resizer.observe(document.body);
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => {
-      resizer.disconnect();
-      window.removeEventListener("scroll", onScroll);
-    };
-  }, []);
 
   useEffect(() => {
     if (!open) return;
@@ -59,54 +31,36 @@ export default function Navbar() {
   }, [open]);
 
   return (
-    <header
-      className={`no-print fixed inset-x-0 top-0 z-50 transition-colors duration-200 ${
-        night ? `on-dark text-white ${scrolled ? "bg-night" : ""}` : open || scrolled ? "bg-silver" : ""
-      }`}
-    >
-      <div className="wrap flex h-16 items-center justify-between lg:h-[72px]">
-        <Link
-          href="/"
-          aria-label="Mohammad Ali Nabil, home"
-          className="-mx-2 whitespace-nowrap px-2 py-3 font-display text-[17px] font-bold tracking-[-0.02em] sm:text-[19px]"
-        >
-          Mohammad Ali Nabil
-        </Link>
-        <nav aria-label="Primary" className="hidden items-center gap-1 lg:flex">
-          {LINKS.map((link) => (
-            <Link
-              key={link.href}
-              href={link.href}
-              className={`rounded-full px-4 py-2.5 text-[16px] font-medium transition-colors duration-150 last:-mr-4 ${
-                night ? "hover:bg-white hover:text-ink" : "hover:bg-ink hover:text-white"
-              }`}
-            >
-              {link.name}
-            </Link>
-          ))}
-        </nav>
-        <button
-          type="button"
-          onClick={() => setOpen((value) => !value)}
-          className="-mr-3 inline-flex h-12 w-12 items-center justify-center lg:hidden"
-          aria-label={open ? "Close menu" : "Open menu"}
-          aria-expanded={open}
-          aria-controls="mobile-nav"
-        >
-          {open ? <X className="h-6 w-6" aria-hidden="true" /> : <Menu className="h-6 w-6" aria-hidden="true" />}
-        </button>
-      </div>
-
+    <header className="no-print pointer-events-none fixed inset-x-0 top-0 z-50">
+      <Link href="/" aria-label="Mohammad Ali Nabil, home" className="pointer-events-auto absolute left-2 top-2 flex items-center p-2 lg:left-[30px] lg:top-[14px]">
+        <span className="logo">
+          <i />
+          <i />
+          <i />
+        </span>
+      </Link>
+      <nav aria-label="Primary" className="nav-pill pointer-events-auto absolute left-1/2 top-[18px] hidden h-9 -translate-x-1/2 items-center gap-1 rounded-b-lg px-3 lg:flex">
+        {[...LINKS, { name: "Resume", href: "/resume.pdf" }].map((link) => (
+          <Link key={link.href} href={link.href} className="px-4 py-2 font-mono text-[11px] font-medium uppercase leading-none tracking-[0.12em]">
+            {link.name}
+          </Link>
+        ))}
+      </nav>
+      <button
+        type="button"
+        onClick={() => setOpen((value) => !value)}
+        className={`pointer-events-auto absolute right-3 top-2 z-10 inline-flex h-11 w-11 items-center justify-center rounded-lg lg:hidden ${open ? "on-dark text-pale" : "nav-pill"}`}
+        aria-label={open ? "Close menu" : "Open menu"}
+        aria-expanded={open}
+        aria-controls="mobile-nav"
+      >
+        {open ? <X className="h-5 w-5" aria-hidden="true" /> : <Menu className="h-5 w-5" aria-hidden="true" />}
+      </button>
       {open && (
-        <nav id="mobile-nav" aria-label="Primary" className="fixed inset-x-0 bottom-0 top-16 overflow-y-auto bg-silver lg:hidden">
-          <div className="wrap py-6">
-            {LINKS.map((link) => (
-              <Link
-                key={link.href}
-                href={link.href}
-                onClick={() => setOpen(false)}
-                className="flex min-h-[68px] items-center font-display text-[30px] font-bold tracking-[-0.03em]"
-              >
+        <nav id="mobile-nav" aria-label="Primary" className="on-dark pointer-events-auto fixed inset-0 overflow-y-auto bg-panel text-pale lg:hidden">
+          <div className="wrap pb-6 pt-20">
+            {[...LINKS, { name: "Resume", href: "/resume.pdf" }].map((link) => (
+              <Link key={link.href} href={link.href} onClick={() => setOpen(false)} className="display flex min-h-[60px] items-center text-[32px]">
                 {link.name}
               </Link>
             ))}

@@ -1,20 +1,14 @@
 import type { Metadata, Viewport } from "next";
-import { Instrument_Sans, STIX_Two_Text, Zalando_Sans_Expanded } from "next/font/google";
+import { Archivo, JetBrains_Mono, Silkscreen, Sora } from "next/font/google";
 import Navbar from "@/components/Navbar";
 import { SITE_URL } from "@/lib/site";
 import "./globals.css";
+import "./hero.css";
 
-const display = Zalando_Sans_Expanded({
-  subsets: ["latin"],
-  variable: "--font-display",
-  display: "swap",
-  // next/font has no metrics for this face; globals.css defines a widened Arial instead.
-  adjustFontFallback: false,
-  fallback: ["Display Fallback"],
-});
-const body = Instrument_Sans({ subsets: ["latin"], variable: "--font-body", display: "swap" });
-/** Only the case studies use it, so it is not preloaded everywhere. */
-const paper = STIX_Two_Text({ subsets: ["latin"], style: ["normal", "italic"], variable: "--font-paper", display: "swap", preload: false });
+const archivo = Archivo({ subsets: ["latin"], axes: ["wdth"], variable: "--font-archivo", display: "block" });
+const sora = Sora({ subsets: ["latin"], variable: "--font-sora", display: "swap" });
+const jetbrains = JetBrains_Mono({ subsets: ["latin"], variable: "--font-jetbrains", display: "swap" });
+const silk = Silkscreen({ subsets: ["latin"], weight: "400", variable: "--font-silk", display: "block" });
 
 const title = "Mohammad Ali Nabil, AI engineer in Dhaka";
 const description =
@@ -53,7 +47,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#d5d9df",
+  themeColor: "#e6e8ea",
   colorScheme: "light",
 };
 
@@ -63,11 +57,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" data-scroll-behavior="smooth" className={`${display.variable} ${body.variable} ${paper.variable}`}>
-      <body className="min-h-screen font-sans text-ink antialiased">
+    <html lang="en" data-scroll-behavior="smooth" className={`${archivo.variable} ${sora.variable} ${jetbrains.variable} ${silk.variable}`}>
+      <body className="min-h-screen bg-fog font-sans text-ink antialiased">
         <a
           href="#main-content"
-          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-full focus:bg-ink focus:px-6 focus:py-3 focus:text-white"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:bg-panel focus:px-6 focus:py-3 focus:text-pale"
         >
           Skip to content
         </a>

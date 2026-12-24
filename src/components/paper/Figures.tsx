@@ -13,7 +13,7 @@ function Caption({ label, children }: { label: string; children: React.ReactNode
 
 /** The order matters here, so the steps are numbered and joined by a line. */
 export function Flow({ flow, label }: { flow: Pick<"flow">["flow"]; label: string }) {
-  const mark = (kind: string) => (kind === "model" ? "border-red bg-white text-red-ink" : "border-ink bg-ink text-white");
+  const mark = (kind: string) => (kind === "model" ? "border-mark bg-white text-mark-ink" : "border-ink bg-ink text-white");
   return (
     <figure className="my-12 font-sans">
       <ol className="grid grid-cols-1 lg:grid-cols-5">
@@ -57,8 +57,8 @@ export function Flow({ flow, label }: { flow: Pick<"flow">["flow"]; label: strin
 }
 
 export function Bars({ bars, label }: { bars: Pick<"bars">["bars"]; label: string }) {
-  // The last series is the one the study is about, so it gets the red.
-  const colour = (i: number) => (i === bars.series.length - 1 ? "bg-red" : "bg-[#868c97]");
+  // The last series is the one the study is about, so it gets the accent.
+  const colour = (i: number) => (i === bars.series.length - 1 ? "bg-mark" : "bg-[#868c97]");
   return (
     <figure className="my-12 font-sans">
       {bars.series.length > 1 && (
@@ -168,7 +168,7 @@ export function Gallery({ gallery, label }: { gallery: Pick<"gallery">["gallery"
                 sizes="(min-width: 640px) 450px, 92vw"
                 className={`aspect-[8/5] w-full border border-ink/15 bg-ink/5 object-top ${image.width < 600 ? "object-contain" : "object-cover"}`}
               />
-              <span className="mt-2.5 block text-[16px] leading-[1.4] text-ink group-hover:text-red-ink group-hover:underline">
+              <span className="mt-2.5 block text-[16px] leading-[1.4] text-ink group-hover:text-mark-ink group-hover:underline">
                 {image.caption}
                 <span className="sr-only">, full size screenshot, opens in a new tab</span>
               </span>
