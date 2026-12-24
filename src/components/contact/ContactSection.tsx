@@ -42,8 +42,16 @@ export default function ContactSection() {
             </div>
           ))}
         </dl>
-        <p className="mt-14 flex flex-wrap justify-between gap-x-8 gap-y-1 text-[15px] font-medium">
+        <p className="mt-14 flex flex-wrap justify-between gap-x-8 gap-y-2 text-[15px] font-medium">
           <span>{personalInfo.name}</span>
+          <a
+            href="https://thenabilman-3d.vercel.app"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="-my-2 py-2 underline decoration-white/50 underline-offset-4 hover:decoration-white"
+          >
+            3D version of this site
+          </a>
           <span>{personalInfo.location}</span>
         </p>
       </div>
